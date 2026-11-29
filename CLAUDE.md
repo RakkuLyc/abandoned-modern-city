@@ -263,13 +263,14 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   apartment 3, skeleton ~4, small building 3 (its roof nook of 2 cells holds the chest of that floor), green tower ~14 (~1 a floor of ~470 cells), wide ~20.5, bluish and
   tower ~21.5, apocalyptic ~22, brutalist U ~26, crash ~27. The audit reads each one back (`spawner_wrong`, stat `structure_spawners`).
 - Zombie spawners of the houses (type `houses`, `Structures.isHouseType`; `SpawnerDraw.drawHouse`, the same option,
-  placing and set-up as those of the buildings): 1 to 3 in the whole house, each count as likely
-  (`HOUSE_MIN`/`HOUSE_MAX`, `houseCount`), drawn among the spots of `Rooms` of all its floors together, not under the
+  placing and set-up as those of the buildings): exactly 1 in the whole house, in every copy
+  (`HOUSE`, `houseCount`), drawn among the spots of `Rooms` of all its floors together, not under the
   open sky, touching no chest or barrel and no other spawner, guarding a chest or barrel saved in its template
   (`SpawnerDraw.houseChests`; the houses keep the containers of their `.nbt` and draw none) at most 5 sideways and 2 up
   or down, the one with the fewest guards first; else an exploration spot away from them; the rooms open onto the
-  street only when the house has no room elsewhere. In 300 copies of each house (`SpawnerDrawTest`): 2.04 on average,
-  every copy its count, all guarding a container. ~14.7 houses per city: ~29 more spawners per city.
+  street only when the house has no room elsewhere. In 300 copies of each house (`SpawnerDrawTest`): every copy its 1,
+  always guarding a container; the copies share its few places near the containers (the garage house 5, the modern
+  house 8, the others 37 to 85 in 300 copies). ~14.7 houses per city: ~14.7 spawners per city.
 - Commands (`command/StructureCommands`): `/amcs locate structure <category> [name]` (the nearest planned one,
   coordinates on the sidewalk in front of it) and `/amcs spawn <category> <name>` (2 blocks in front of the player,
   front toward the player, ground on the block the player stands on, the same rules as in the city with loot);

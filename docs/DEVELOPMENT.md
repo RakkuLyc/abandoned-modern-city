@@ -12,7 +12,7 @@ ring around each city block, with per-city limits for pharmacies, workshops and 
 
 - modid `abandonedmoderncity` · package `com.abandonedmoderncity` · Java 21 · NeoForge 21.1.219 ·
   ModDevGradle 2.0.140
-- Build: `./gradlew build` → `build/libs/abandonedmoderncity-1.1.0.jar` (also runs the unit tests, ~2 min); the jar
+- Build: `./gradlew build` → `build/libs/abandonedmoderncity-1.1.1.jar` (also runs the unit tests, ~2 min); the jar
   only: `./gradlew build -x test`
 - Unit tests: `./gradlew test` (renders in `build/test-renders/`)
 - In-world test battery: `tools/selftest.sh [full|quick] [seed...]` (reports in `run/selftest/<seed>/`); details in
@@ -157,9 +157,9 @@ cells of 648 and got 4 entrances; on 12 Nov 2026 the city blocks became 180 × 1
     touching no chest and no other spawner, at most 5 blocks from a chest it guards (else an exploration spot away
     from the chests). A zombie in any light, 2 a wave, at most 4 around, wakes with a player within 12, 10 to 40 s
     between waves. ~3–4 per small building, ~14 in the narrow green tower, ~20–27 in the wide large ones.
-  - Zombie spawners of the houses (27 Nov 2026, `SpawnerDraw.drawHouse`; the same option, set-up and pace): 1 to 3 in
-    the whole house (each as likely), on the spots of its `Rooms` (worked out for the houses too, for this only),
-    guarding the chests and barrels of its `.nbt` (5 blocks), the rooms open onto the street last. ~29 more per city.
+  - Zombie spawners of the houses (27 Nov 2026, `SpawnerDraw.drawHouse`; the same option, set-up and pace): 1 in
+    the whole house (1 to 3 until 28 Nov 2026), on the spots of its `Rooms` (worked out for the houses too, for this only),
+    guarding the chests and barrels of its `.nbt` (5 blocks), the rooms open onto the street last. ~15 more per city.
 
   The containers (chests, barrels, dispensers, droppers, decorated pots) get their loot table when they are placed;
   the banners get the design of the template; the spawners are set up as zombie spawners; the other block entities
@@ -288,7 +288,7 @@ core/   the pure planner (no Minecraft classes), tested with JUnit
   Rooms           floors, rooms, corridors and places for a chest of each building, on the walk of Access
   ChestDraw       the chests of each copy of a building: how many, per floor, which spots (pure function of the seed)
   SpawnerDraw     the zombie spawners of each copy of a building, near its chests, one floor in two, and of a
-                  house, 1 to 3 near the chests of its .nbt (pure function of the seed; off with zombieSpawners = false)
+                  house, 1 near the chests of its .nbt (pure function of the seed; off with zombieSpawners = false)
   Crowns          where the leaves completing the crowns cut by the edge of the structures go (gen/Overhangs places
                   them)
   Park            parks taken over by nature, with paths and the fountain

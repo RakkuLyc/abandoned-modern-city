@@ -85,39 +85,30 @@ class SpawnerDrawTest {
     }
 
     @Test
-    void everyHouseGetsOneToThreeNearItsChests() {
+    void everyHouseGetsOneNearItsChests() {
+        assertEquals(1, SpawnerDraw.HOUSE, "one spawner per house");
         for (Structures.Def d : Structures.ALL) {
             if (!house(d)) {
                 continue;
             }
-            int[] seen = new int[SpawnerDraw.HOUSE_MAX + 1];
-            long total = 0;
             long guarding = 0;
             long street = 0;
-            int copiesShort = 0;
             for (int i = 0; i < COPIES; i++) {
                 long seed = seed(i);
-                int n = SpawnerDraw.houseCount(seed);
-                assertTrue(n >= SpawnerDraw.HOUSE_MIN && n <= SpawnerDraw.HOUSE_MAX, d.name() + ": " + n);
-                seen[n]++;
+                assertEquals(SpawnerDraw.HOUSE, SpawnerDraw.houseCount(seed), d.name());
                 List<SpawnerDraw.Spawner> sp = SpawnerDraw.of(d, seed);
-                assertTrue(sp.size() <= n, d.name() + ": " + sp.size() + " of " + n);
-                copiesShort += sp.size() < n ? 1 : 0;
-                total += sp.size();
+                // every copy gets exactly its one spawner, never none and never more
+                assertEquals(SpawnerDraw.HOUSE, sp.size(), d.name() + ", copy " + i);
                 for (SpawnerDraw.Spawner s : sp) {
                     guarding += s.guards() ? 1 : 0;
                     street += s.spot().is(Rooms.STREET) ? 1 : 0;
                 }
             }
-            for (int n = SpawnerDraw.HOUSE_MIN; n <= SpawnerDraw.HOUSE_MAX; n++) {
-                // each count about as likely: a third of the copies, give or take
-                assertTrue(seen[n] > COPIES / 5, d.name() + ": " + n + " in " + seen[n] + " copies");
-            }
-            assertEquals(0, copiesShort, d.name() + ": copies with fewer than drawn");
-            System.out.printf("[SpawnerDrawTest] %-32s house  %d copies: %.2f spawners on average (1: %d, 2: %d, 3: %d"
-                            + " copies), %.1f%% guarding a chest or barrel of the house (%d of them), %.1f%% in a room"
-                            + " open onto the street%n", d.name(), COPIES, (double) total / COPIES, seen[1], seen[2],
-                    seen[3], 100.0 * guarding / total, SpawnerDraw.houseChests(d).size(), 100.0 * street / total);
+            // the spawner stands near a chest or barrel of the house's .nbt in every copy
+            assertEquals(COPIES, guarding, d.name() + ": copies whose spawner guards a chest or barrel");
+            System.out.printf("[SpawnerDrawTest] %-32s house  %d copies: 1 spawner each, %.1f%% guarding a chest or"
+                            + " barrel of the house (%d of them), %.1f%% in a room open onto the street%n", d.name(),
+                    COPIES, 100.0 * guarding / COPIES, SpawnerDraw.houseChests(d).size(), 100.0 * street / COPIES);
         }
     }
 
@@ -304,8 +295,9 @@ class SpawnerDrawTest {
             for (int i = 0; i < 50; i++) {
                 distinct.add(SpawnerDraw.of(d, seed(i)));
             }
-            // a house has 1 to 3 among fewer spots: some copies may share theirs
-            assertTrue(distinct.size() >= (house(d) ? 25 : 48), d.name() + ": copies with the same spawners "
+            // a house has its one spawner among the few spots near its chests and barrels, so copies share them:
+            // in 300 copies the garage house has 5 places (top 77 copies), the modern house 8, the others 37 to 85
+            assertTrue(distinct.size() >= (house(d) ? 4 : 48), d.name() + ": copies with the same spawners "
                     + distinct.size());
         }
     }

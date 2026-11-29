@@ -707,3 +707,10 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   every other cell of the 10 buildings identical with the code before and after); both reference reports of 20261027:
   the containers and the spawners, the same positions. `tools/verify/ChestWalk` now also walks the crash building
   (it skipped it since it became special).
+- **One zombie spawner per house** (28 Nov 2026, asked by the user: "instead of 1 to 3, always just 1 spawner").
+  Before, each copy of a house drew 1 to 3 spawners, each count as likely (`SpawnerDraw.HOUSE_MIN`/`HOUSE_MAX`, from
+  228f454, ~2.04 a house, ~29 a city). What it replaced: `HOUSE_MIN`/`HOUSE_MAX` → `HOUSE` = 1, `houseCount` returns
+  it; the place is drawn as before (near a chest or barrel of the house's `.nbt`). ~14.7 a city. `FingerprintTest`:
+  `lots` `5b923b75...` → `8e5375f6...` (with `zombieSpawners = false` it stays `d0d94732...`: only spawners taken out);
+  both reference reports of 20261027: `structure_spawners` and the block entities down by as many (401 → 357), the
+  same positions. `mod_version` 1.1.1.

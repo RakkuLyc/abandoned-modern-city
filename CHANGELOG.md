@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — not released
+
+### Changed
+- One zombie spawner in every house, near its chests and barrels (in 1.1.0, 1 to 3): ~15 fewer per city. The
+  buildings keep theirs.
+
 ## 1.1.0 — 2026-11-27
 
 Zombie spawners in the buildings and houses, chests by the size of each building, a new world's spawn near a city and

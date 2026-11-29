@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * The zombie spawners of one copy of a building (types {@code buildings_*}) or a house ({@code houses}: {@link
- * #HOUSE_MIN} to {@link #HOUSE_MAX} in the whole house, near the chests and barrels of its template), drawn among the
+ * #HOUSE} in the whole house, near the chests and barrels of its template), drawn among the
  * spots of its {@link Rooms}
  * after its chests. A pure function of the copy's seed and of the template, like {@link ChestDraw}; it does not change
  * the chests.
@@ -49,10 +49,8 @@ public final class SpawnerDraw {
     public static final int GUARD = 5;
     /** ...and at most this far up or down. */
     public static final int GUARD_DY = 2;
-    /** Spawners in a house (type {@code houses}), in the whole house: from this many... */
-    public static final int HOUSE_MIN = 1;
-    /** ...to this many, each count as likely. */
-    public static final int HOUSE_MAX = 3;
+    /** Spawners in a house (type {@code houses}), in the whole house, in every copy. */
+    public static final int HOUSE = 1;
     /** Two blocks this close or closer sideways, and up or down, touch. */
     public static final int TOUCH = 1;
     private static final long SALT_COUNT = 0x5350434EL; // "SPCN"
@@ -100,9 +98,9 @@ public final class SpawnerDraw {
         return draw(layout, sx, sz, 0, seed, chests, true);
     }
 
-    /** How many spawners a house gets in the copy of seed {@code seed}: {@link #HOUSE_MIN} to {@link #HOUSE_MAX}. */
+    /** How many spawners a house gets in the copy of seed {@code seed}: always {@link #HOUSE}. */
     public static int houseCount(long seed) {
-        return Hash.range(Hash.of(seed, SALT_COUNT, -1), HOUSE_MIN, HOUSE_MAX);
+        return HOUSE;
     }
 
     private static List<Spawner> draw(Rooms.Layout layout, int sx, int sz, int groundY, long seed, List<int[]> chests,
