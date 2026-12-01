@@ -521,7 +521,11 @@ and `benches` changed, and its sample of chunks now takes the first city with a 
 own check that parks are covered failed: no park in them any more). The full battery: 20261027 PASS (1.68 ms per
 chunk), −3297… PASS (1.25), 3478… FAIL (1: a vine at −965, 97, −1166 near the city t01, where a vine came up at stage 3
 too; not traced), 1 FAIL (1: the vine of finding 87, Minecraft's own); quick with `structureOvergrowth = false` PASS
-(1.83). Both references replaced by the two PASS runs of 20261027.
+(1.83). Both references replaced by the two PASS runs of 20261027. Tested in the game by the author (1 Dec 2026, the test instance with
+Xaero's minimap and world map, Distant Horizons, a creative flight mod and optimization mods added at the user's
+choice): the jar loaded with no error of the mod; `/amcs locate city` found a city of radius 469; `/amcs plan` twice
+PLAN OK; `/amcs audit` 416 failures, every one of Minecraft's random ticks around a player (finding 82: grass to dirt,
+vines grown, under the street lights and over the streets).
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e3.2` (1 Dec 2026, stage 3.2):** the neighbour repair also takes away the
 persistent leaves over a road (finding 86). 105 unit tests pass (`FingerprintTest` unchanged: the repair is not in the
