@@ -513,7 +513,7 @@ identical to the reference, 1.60 ms per chunk (the row of 1 Dec, stage 2). Teste
 failures of finding 82 (Minecraft's random ticks after the player got there, not the generation). The commands
 first failed for every command, `/gamemode` too: the game had been opened with a made-up offline name (`Rakku`) and
 the account's UUID, so it did not take the player for the owner of the world; opened with the account the launcher
-has selected they worked.
+has selected they worked. Approved by the author (1 Dec 2026).
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e1.1` (1 Dec 2026, stage 1, asked by the user):** the cuts drawn from 0
 to n / 2 instead of 1 to n / 2 (`CityShape.cutsDrawn`). Checked: the jar is that of e1 but `CityShape.class` and the
