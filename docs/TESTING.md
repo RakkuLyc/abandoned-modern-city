@@ -499,7 +499,9 @@ road on the ground, without a bridge wall).
 `mod_version` changed from the code of `b654636`; the world must be the same as 1.1.1. Checked: the 216 files of
 the jar byte for byte equal to those of `abandonedmoderncity-1.1.1.jar` but the version line of
 `META-INF/neoforge.mods.toml`; 94 unit tests pass (run again, not from the cache), `FingerprintTest` unchanged; the
-full battery of 20261027 identical to the reference (the row of 1 Dec).
+full battery of 20261027 identical to the reference (the row of 1 Dec). Tested in the game by the author (1 Dec
+2026, a lean instance with only Minecraft 1.21.1, NeoForge 21.1.265 and this jar; a new world): working as before,
+approved.
 
 **Version 1.1.1 (not released; work from 28 Nov):** one zombie spawner in every house instead of 1 to 3 (`lots`
 changed, only spawners taken out: with `zombieSpawners = false` `lots` is the same before and after; the references
