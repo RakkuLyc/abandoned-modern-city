@@ -502,7 +502,8 @@ road on the ground, without a bridge wall).
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e1.1` (1 Dec 2026, stage 1, asked by the user):** the cuts drawn from 0
 to n / 2 instead of 1 to n / 2 (`CityShape.cutsDrawn`). Checked: the jar is that of e1 but `CityShape.class` and the
 version line; 98 unit tests pass, `FingerprintTest` unchanged; the full battery of 20261027 identical to the reference
-(the row of 1 Dec, stage 1.1).
+(the row of 1 Dec, stage 1.1). Approved by the author on the sheet of shapes (1 Dec 2026), without opening the
+game (nothing changes in it).
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e1` (1 Dec 2026, stage 1 of the free-grid cities):** the shape of
 the cities, `core/CityShape`, and its test (`CityShapeTest`, 4 tests, the sheet `build/test-renders/shapes/shapes.png`);
