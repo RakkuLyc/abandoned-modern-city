@@ -720,3 +720,13 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   mod id stays `abandonedmoderncity` (the two jars must never be in the same game). Stage 0 changed only the
   version: the world is the same as 1.1.1. The jar name in `docs/DEVELOPMENT.md` and `docs/TESTING.md` now follows
   `mod_version`.
+- **The shape of the free-grid cities, `core/CityShape`** (1 Dec 2026, stage 1 of the branch `malha-livre`; not used by
+  the world yet). A pure function of the city seed: 4 to 12 blocks (weights 22/19/16/13/10/8/5/4/3), grown one by one
+  from block (0, 0) among the free cells beside a block (each as likely), inside 1400 a side with the real sizes;
+  a free cell closed in on its 4 sides is filled, and it counts in the number drawn (the user's choice, 1 Dec 2026:
+  a position that would take the city over that number is refused, so a city always has exactly the number drawn;
+  the other choice, a filled hole on top of it as long as the city stays at 12 or fewer, gave ~0.4% of the cities 1
+  or 2 blocks more, measured on 20,000 simulated cities); each column and row 70, 85 or 100% of 180 × 120, each as
+  likely; 1 to n / 2 cut streets, pairs of blocks fused, drawn evenly among every set of that many pairs with no
+  block in two (fewer when the shape does not allow so many). Found while writing it: the plan said that with the
+  cuts a city keeps 3 or more blocks; it keeps 2 or more (a city of 4 with 2 cuts has 2).

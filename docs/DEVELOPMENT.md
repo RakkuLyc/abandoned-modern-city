@@ -265,6 +265,10 @@ core/   the pure planner (no Minecraft classes), tested with JUnit
   Terrain         interface: natural ground height and water per column
   City            stage 1 (is there a city? center, height) and stage 2 (streets, crossings, highway exits, the
                   lots of each block, cached)
+  CityShape       the shape of a city: its blocks (4 to 12, by weights), the free ground of each column and row
+                  (70, 85 or 100% of 180 x 120), the inner streets cut (1 to n / 2 pairs of blocks fused); a pure
+                  function of the city seed, inside 1400 a side. Not used by the world yet (branch malha-livre,
+                  stage 1 of the free-grid cities; the world still has the 2 x 2 grid of City)
   CityRings       what stands in the blocks of a city: the rings of structures drawn for the whole city, the 2 gas
                   stations, the special structures (~1 city in 5), the parks in a corner, the nature of the rest
   StreetLights    the street lights: where they stand, the 5 abandoned variants and the block at each height
