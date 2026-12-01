@@ -414,10 +414,10 @@ python3 tools/verify/compare_block_detail.py A/renders/t01_blocks.txt B/renders/
 python3 tools/verify/chunk_diff.py run/selftest_world_ref_english <other world> CX,CZ --ymin 60
 # the structures cell by cell (plain code, 3 copies with barrels and drawn chests, hard flag, opening, leaves):
 tools/verify/structure_cells.sh <jar before> before.txt       # copy the jar first: the next build replaces it
-tools/verify/structure_cells.sh build/libs/abandonedmoderncity-1.1.1.jar after.txt
+tools/verify/structure_cells.sh build/libs/abandonedmoderncity-<mod_version>.jar after.txt
 python3 tools/verify/compare_structure_cells.py before.txt after.txt
 # copies of every building walked again with their barrels and drawn chests in place (ChestDrawTest does 40):
-tools/verify/chest_walk.sh build/libs/abandonedmoderncity-1.1.1.jar 200   # ~1.5 min, RESULT: PASS or FAIL
+tools/verify/chest_walk.sh build/libs/abandonedmoderncity-<mod_version>.jar 200   # ~1.5 min, RESULT: PASS or FAIL
 ```
 
 The `run/config/abandonedmoderncity-common.toml` of the development server has the default values (`cellSize = 736`;
@@ -494,6 +494,12 @@ road on the ground, without a bridge wall).
   2026).
 
 ## 6. Current results (version 1.1.1, not released; 1.1.0 released 27 Nov 2026)
+
+**Branch `malha-livre`, jar `2.0.0-malha-livre-e0` (1 Dec 2026, stage 0 of the free-grid cities):** only
+`mod_version` changed from the code of `b654636`; the world must be the same as 1.1.1. Checked: the 216 files of
+the jar byte for byte equal to those of `abandonedmoderncity-1.1.1.jar` but the version line of
+`META-INF/neoforge.mods.toml`; 94 unit tests pass (run again, not from the cache), `FingerprintTest` unchanged; the
+full battery of 20261027 identical to the reference (the row of 1 Dec).
 
 **Version 1.1.1 (not released; work from 28 Nov):** one zombie spawner in every house instead of 1 to 3 (`lots`
 changed, only spawners taken out: with `zombieSpawners = false` `lots` is the same before and after; the references
@@ -617,6 +623,7 @@ both references (full and quick with `structureOvergrowth = false`). The world i
 
   | Seed | Scope | Date | Version | Result |
   |---|---|---|---|---|
+  | 20261027 | full | 1 Dec | **branch `malha-livre`, stage 0** (`mod_version` 2.0.0-malha-livre-e0, no other change from `b654636`) | PASS, 1.65 ms per chunk (8,364 chunks), 0 generation errors; `compare_battery.py`: 8 targets, 8 `mod blocks:` digests, identical to the reference |
   | 20261027 | full, and quick with `structureOvergrowth = false` | 28 Nov | **one zombie spawner in every house** instead of 1 to 3 (`SpawnerDraw.HOUSE` = 1; the world changes on purpose; `mod_version` 1.1.1) | full PASS, 1.70 ms per chunk (1.40 at the release of 1.1.0: not measured closely, nothing in this change adds work), 0 generation errors, no `spawner_wrong`; quick with the overgrowth off PASS, 1.26 ms per chunk; against the references only the spawners: `structure_spawners` t01 90 → 81, t02 148 → 140, t03 91 → 72, t04 9 → 7, t05 25 → 23, t06 4 → 2, t08 34 → 32 (401 → 357), `structure_block_entities` down by exactly as many, the same number of positions in every `mod blocks:` line, every other count of the mod equal (the vanilla `loot_containers_anywhere` and `vegetation_checked` vary, ignored by `compare_battery.py`) (quick, whose targets are t01, the tunnel t02 and the bridge t03: t01 90 → 81, t02 9 → 7, t03 25 → 23); the two references replaced. `FingerprintTest`: only `lots` (`8e5375f6...`); with `zombieSpawners = false` `lots` is `d0d94732...` with the code before and after (run with the option off, not committed): nothing but the spawners moved. 94 unit tests pass |
   | all 4 | default (8 targets each) | 27 Nov | **release 1.1.0** (the code of `ba0c630`; the commits after it only documentation) | 20261027 full and quick with `structureOvergrowth = false`: PASS, identical to the references (the runs of the chests by area, below); −3297019724594858492 PASS, 1.54 ms per chunk, 391 spawners, 4,535 structure containers; 3478477863671517581 PASS, 1.59 ms, 248 spawners, 3,256 containers; 1 PASS, 1.37 ms, 359 spawners, 4,048 containers; 0 generation errors in every seed |
   | all 4 | default (8 targets each), 20261027 also with `zombieSpawners = false` and quick with `structureOvergrowth = false`; RCON | 24 Nov | **zombie spawners, stage 2**: placed by `Def.code` (`Def.spawners`), set up by `gen/Spawners` in the chunk, the neighbour repair and `/amcs spawn`, config `zombieSpawners` (on by default), audit check `spawner_wrong` and stat `structure_spawners`; the world changes on purpose | with `zombieSpawners = false`: PASS, identical to the reference of 1.0.0 (8 of 8, 1.89 ms per chunk), and `FingerprintTest` gives the `lots` of 1.0.0 with every other part unchanged (run with the option off, not committed). With it on: PASS on the 4 seeds, 0 generation errors, no `spawner_wrong`: 20261027 1.91 ms per chunk, −3297… 2.13, 3478… 2.13, 1 1.83 (1.0.0: 2.03, 2.10, 2.13, 1.85); 20261027 against the old reference only `structure_spawners` added (t01 111, t02 184, t03 55, t05 17, t06 23, t08 57; t04 and t07 without buildings unchanged) and `structure_block_entities` up by exactly as many, the same number of positions in every `mod blocks:` line (the spawners stand on air the mod already decided), every other count equal; quick with the overgrowth off PASS, the same (t01 110: the spots are worked out on the weathered templates); the two references replaced; `structure_spawners` 353, 226 and 461 in the other seeds (the targets overlap: in seed 1 the 3 cities hold 133, 107 and 107 on disk, as many as the audit counts in each). Sensitivity (not committed): with the set-up left out of the chunk, `spawner_wrong` on all 447. On disk (region files of seed 1, read outside the game): 397 spawners of the mod, every one a zombie with `custom_spawn_rules` (saved as `{}`, the default 0 to 15) and 200–800, 2, 4, 12, 4; the other 289 are the game's (dungeons, mineshafts). Over RCON: `/amcs spawn` of the apartment building placed 3 spawners and the tower 28, set up the same (`/data get block`: `RequiredPlayerRange 12s, SpawnCount 2s, MaxNearbyEntities 4s, SpawnData {custom_spawn_rules: {}, entity: {id: "minecraft:zombie"}}`); the world of seed 1 opened again: `/amcs audit 8` WORLD OK with 29 spawners read back from disk. 90 unit tests pass; `FingerprintTest`: only `lots` changed (`537e49bd...`). Not checked here: zombies coming out of a spawner (a spawner needs a player within 12; RCON has none); tested in the game by the author afterwards (24 Nov) and approved |

@@ -714,3 +714,9 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   `lots` `5b923b75...` → `8e5375f6...` (with `zombieSpawners = false` it stays `d0d94732...`: only spawners taken out);
   both reference reports of 20261027: `structure_spawners` and the block entities down by as many (401 → 357), the
   same positions. `mod_version` 1.1.1.
+- **The branch `malha-livre`** (1 Dec 2026, asked by the user): the cities of 4 to 12 blocks on a free grid are
+  built on their own branch, from `b654636` (the last commit with the 2 × 2 cities, `mod_version` 1.1.1), with
+  their own jars (`mod_version` `2.0.0-malha-livre-eN`, one per stage), so the 1.1.1 jar is never overwritten; the
+  mod id stays `abandonedmoderncity` (the two jars must never be in the same game). Stage 0 changed only the
+  version: the world is the same as 1.1.1. The jar name in `docs/DEVELOPMENT.md` and `docs/TESTING.md` now follows
+  `mod_version`.
