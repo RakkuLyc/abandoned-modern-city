@@ -28,15 +28,12 @@ public record Params(int cellSize, double cityChance, int maxCityLevel, int high
     // ------------------------------------------------------------------ city grid
 
     /**
-     * City blocks are BLOCK_LONG_RUN x BLOCK_SHORT_RUN (180 x 120) of free ground between the sidewalks; their street
-     * centerlines are a street width further apart (213 and 153). Each city rolls whether the long side runs east-west.
+     * A full city block is BLOCK_LONG_RUN x BLOCK_SHORT_RUN (180 x 120) of free ground between the sidewalks; each column
+     * and row of a city has its own free ground ({@link CityShape}). Each city rolls whether the long side runs
+     * east-west.
      */
     public static final int BLOCK_LONG_RUN = 180;
     public static final int BLOCK_SHORT_RUN = 120;
-    public static final int BLOCK_LONG = BLOCK_LONG_RUN + 33;
-    public static final int BLOCK_SHORT = BLOCK_SHORT_RUN + 33;
-    /** Every city is GRID x GRID blocks ((GRID + 1) x (GRID + 1) streets). */
-    public static final int GRID = 2;
     /** Dash / gap of the street center marking. */
     public static final int DASH = 11;
     public static final int DASH_GAP = 6;
@@ -101,16 +98,12 @@ public record Params(int cellSize, double cityChance, int maxCityLevel, int high
     }
 
     /**
-     * Farthest distance from a city center at which the city changes anything (lots, streets, slopes): the corner of
-     * the rectangular city (half diagonal: 286 for 230 x 170), then a slack and the slopes (~332).
+     * The largest area of influence of any city ({@link City#influence(double, double)}: ~332, the corner of a city of
+     * 230 x 170 from its center, then a slack and the slopes).
      */
     public static double influence() {
-        return Math.hypot(GRID_RADIUS, GRID_HALF_SHORT) + INFLUENCE_SLACK + CITY_SKIRT + 4;
+        return City.LARGEST_INFLUENCE;
     }
-
-    /** Half the long side of a city, streets included: 230 for the 2 x 2 grid (the short side: 170). */
-    public static final int GRID_RADIUS = GRID * BLOCK_LONG / 2 + (int) STREET_HW + 1;
-    public static final int GRID_HALF_SHORT = GRID * BLOCK_SHORT / 2 + (int) STREET_HW + 1;
 
     /** City centers are kept this far from the cell edges, so the cities of two cells never overlap (335). */
     public static int margin() {

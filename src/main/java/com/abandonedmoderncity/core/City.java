@@ -7,28 +7,24 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
- * One city: a rigid grid of {@link Params#GRID} x {@link Params#GRID} rectangular blocks, all at a single walking height
+ * One city: the blocks of its {@link #shape} on a grid of straight streets, all at a single walking height
  * {@link #level}.
  *
  * <h2>Streets</h2>
- * Every block side is a street segment, so every street node has degree 2 (the 4 corners of the city), 3 (the
- * middle of each side) or 4 (the center): there are no dead ends, and the outer streets form a closed ring. Every
+ * Every block side is a street segment, so every street node of a city of full blocks has degree 2 (a convex corner),
+ * 3 (a T on the outline) or 4 (inside): there are no dead ends, and the outer streets form a closed ring. Every
  * segment is a street of the same width.
  *
  * <h2>Stages</h2>
- * {@link #create} only samples a handful of terrain points (does the cell have a city, where, how big, at what height);
- * the block layout (more samples) is computed lazily the first time the geometry is needed.
+ * {@link #create} only samples a handful of terrain points (does the cell have a city, where, at what height); the
+ * block layout is computed lazily the first time the geometry is needed.
  * <p>
  * North-south street line {@code i} is {@code x = U(i)}, east-west line {@code j} is {@code z = V(j)}; block (i, j) spans
- * {@code [U(i), U(i+1)] x [V(j), V(j+1)]}.
+ * {@code [U(i), U(i+1)] x [V(j), V(j+1)]}. The lines are a street width plus the free ground of the column (row) between
+ * them apart ({@link CityShape#colRun}, {@link CityShape#rowRun}), and the box of the lines is centered on the city
+ * center.
  */
 public final class City {
-    /**
-     * Distance between parallel street centerlines: SX between the north-south streets (along x), SZ between the
-     * east-west ones. One of them is {@link Params#BLOCK_LONG}, the other {@link Params#BLOCK_SHORT}, rolled per city.
-     */
-    public final int SX;
-    public final int SZ;
     /** Whether the long side of the blocks runs east-west (along x). */
     public final boolean longX;
     /** Search radius for street primitives around a column: a street plus its slopes, with some slack. */
@@ -41,35 +37,84 @@ public final class City {
     public final long seed;
     public final int cx;
     public final int cz;
+    /** Farthest distance, along x or z, from the city center to the outer edge of its border streets (rounded up). */
     public final int radius;
     /** Walking height of every street and lot of the city. */
     public final int level;
+    /** Farthest distance from the city center at which it changes anything ({@link #influence(double, double)}). */
     public final double influence;
-    /** u of north-south line 0 and v of east-west line 0. */
-    public final double u0;
-    public final double v0;
+    /** The blocks of the city, the free ground of each column and row, the cut streets. */
+    public final CityShape shape;
+    /** u of the north-south lines {@code shape.iMin()} to {@code shape.iMax() + 1}, v of the east-west lines. */
+    private final double[] uLine;
+    private final double[] vLine;
     private volatile Layout layout;
     /** The structures, parks and nature of the blocks, and the draws behind them ({@link CityRings}). */
     public final CityRings rings;
 
-    private City(int ci, int cj, long seed, int cx, int cz, int radius, int level) {
+    private City(int ci, int cj, long seed, int cx, int cz, boolean longX, CityShape shape, int level) {
         this.ci = ci;
         this.cj = cj;
         this.id = Cache.key(ci, cj);
         this.seed = seed;
-        this.longX = Hash.unit(Hash.next(seed, 21)) < 0.5;
-        this.SX = longX ? Params.BLOCK_LONG : Params.BLOCK_SHORT;
-        this.SZ = longX ? Params.BLOCK_SHORT : Params.BLOCK_LONG;
+        this.longX = longX;
+        this.shape = shape;
         this.cx = cx;
         this.cz = cz;
-        this.radius = radius;
         this.level = level;
-        this.influence = Params.influence();
-        // street centerlines on block centers (x + 0.5), so a 33-wide street covers exactly 33 columns
-        // the grid (blocks FIRST..LAST) is centered on the city center
-        this.u0 = cx - (int) Math.floor((FIRST + LAST + 1) / 2.0 * SX) + 0.5;
-        this.v0 = cz - (int) Math.floor((FIRST + LAST + 1) / 2.0 * SZ) + 0.5;
+        this.uLine = lines(cx, shape, true);
+        this.vLine = lines(cz, shape, false);
+        double[] half = halfExtents(shape);
+        this.radius = radius(half);
+        this.influence = influence(half[0], half[1]);
         this.rings = new CityRings(this);
+    }
+
+    /**
+     * The positions of the street lines along x ({@code alongX}) or z: on block centers (+ 0.5), so a 33-wide street
+     * covers exactly 33 columns, a step of a street and the free ground of a column (row) apart, the first one half the
+     * span (rounded down) before the center.
+     */
+    private static double[] lines(int center, CityShape s, boolean alongX) {
+        int lo = alongX ? s.iMin() : s.jMin();
+        int hi = alongX ? s.iMax() : s.jMax();
+        int[] at = new int[hi - lo + 2];
+        for (int k = 1; k < at.length; k++) {
+            at[k] = at[k - 1] + (alongX ? s.colRun(lo + k - 1) : s.rowRun(lo + k - 1)) + CityShape.STREET;
+        }
+        int first = center - at[at.length - 1] / 2;
+        double[] line = new double[at.length];
+        for (int k = 0; k < at.length; k++) {
+            line[k] = first + at[k] + 0.5;
+        }
+        return line;
+    }
+
+    /**
+     * Farthest distance from the city center to the outer edge of its border streets, along x and along z (the same for
+     * every center: the lines are placed from it).
+     */
+    static double[] halfExtents(CityShape s) {
+        double[] u = lines(0, s, true);
+        double[] v = lines(0, s, false);
+        double hw = Params.STREET_HW;
+        return new double[]{Math.max(hw - u[0], u[u.length - 1] + hw), Math.max(hw - v[0], v[v.length - 1] + hw)};
+    }
+
+    private static int radius(double[] half) {
+        return (int) Math.ceil(Math.max(half[0], half[1]));
+    }
+
+    /**
+     * Farthest distance from a city center at which the city changes anything (lots, streets, slopes), for a city that
+     * reaches {@code halfX} and {@code halfZ} from its center to the outer edge of its border streets: the corner of its
+     * box (half diagonal: 286 for 230 x 170), then a slack and the slopes (~332). It reads only constants of
+     * {@link Params}, so it never starts the loading of that class, whose {@link Params#MIN_CELL_SIZE} needs
+     * {@link #LARGEST_INFLUENCE}: the value is the same whichever class is loaded first.
+     */
+    public static double influence(double halfX, double halfZ) {
+        return Math.hypot(Math.max(halfX, halfZ), Math.min(halfX, halfZ)) + Params.INFLUENCE_SLACK + Params.CITY_SKIRT
+                + 4;
     }
 
     // ------------------------------------------------------------------ stage 1
@@ -80,9 +125,26 @@ public final class City {
      * the 8 left many cities without an entrance toward their neighbour (23% of the highways lost).
      */
     public static final int EXITS = 4;
-    /** Grid blocks of a city: FIRST..LAST in both directions (-1..0 for the 2 x 2 grid). */
-    public static final int FIRST = -(Params.GRID / 2);
-    public static final int LAST = (Params.GRID + 1) / 2 - 1;
+
+    /**
+     * The shape of every city: 2 x 2 blocks of full size (blocks -1..0, 180 x 120 of free ground, the long side along x
+     * when {@code longX}), no street cut.
+     */
+    static CityShape shapeOf(boolean longX) {
+        int col = longX ? Params.BLOCK_LONG_RUN : Params.BLOCK_SHORT_RUN;
+        int row = longX ? Params.BLOCK_SHORT_RUN : Params.BLOCK_LONG_RUN;
+        boolean[][] all = {{true, true}, {true, true}};
+        int[][] none = {{CityShape.NONE, CityShape.NONE}, {CityShape.NONE, CityShape.NONE}};
+        return CityShape.of(-1, -1, new int[]{col, col}, new int[]{row, row}, all, none);
+    }
+
+    /** The largest area of influence of any city ({@link Params#influence()}): that of the shape of {@link #shapeOf}. */
+    static final double LARGEST_INFLUENCE = Math.max(influenceOf(shapeOf(true)), influenceOf(shapeOf(false)));
+
+    private static double influenceOf(CityShape s) {
+        double[] half = halfExtents(s);
+        return influence(half[0], half[1]);
+    }
 
     /** The city of a world cell, or null. Pure function of (seed, cell). */
     public static City create(long worldSeed, Params p, Terrain t, int ci, int cj) {
@@ -108,13 +170,14 @@ public final class City {
         // middle is mostly water or too high has no city
         int cx = ci * p.cellSize() + p.cellSize() / 2;
         int cz = cj * p.cellSize() + p.cellSize() / 2;
-        int radius = Params.GRID_RADIUS;
-        Object r = trySite(p, t, cx, cz, radius);
+        boolean longX = Hash.unit(Hash.next(h, 21)) < 0.5;
+        CityShape shape = shapeOf(longX);
+        Object r = trySite(p, t, cx, cz, radius(halfExtents(shape)));
         if (r instanceof String s) {
             return s;
         }
-        // a rigid grid: straight streets, right angles
-        return new City(ci, cj, h, cx, cz, radius, (Integer) r);
+        // straight streets, right angles
+        return new City(ci, cj, h, cx, cz, longX, shape, (Integer) r);
     }
 
     /** The level of a city at (cx, cz), or why it cannot stand there. */
@@ -148,12 +211,44 @@ public final class City {
         return level;
     }
 
+    /** x of north-south line {@code i}, which must be one of the lines of the city ({@code iMin} to {@code iMax + 1}). */
     public double U(int i) {
-        return u0 + (double) i * SX;
+        return uLine[i - shape.iMin()];
     }
 
+    /** z of east-west line {@code j}, which must be one of the lines of the city ({@code jMin} to {@code jMax + 1}). */
     public double V(int j) {
-        return v0 + (double) j * SZ;
+        return vLine[j - shape.jMin()];
+    }
+
+    /**
+     * The block column (row) of position {@code u} on the lines {@code line} starting at index {@code lo}: the last line
+     * at or before it, one before the first line or the last line itself outside them.
+     */
+    private static int cell(double[] line, int lo, double u) {
+        int k = 0;
+        while (k < line.length && line[k] <= u) {
+            k++;
+        }
+        return lo + k - 1;
+    }
+
+    /** The first index of the lines within {@link #SEARCH} of {@code u} (past the last one when none is). */
+    private static int searchLo(double[] line, int lo, double u) {
+        int k = 0;
+        while (k < line.length && line[k] < u - SEARCH) {
+            k++;
+        }
+        return lo + k;
+    }
+
+    /** The last index of the lines within {@link #SEARCH} of {@code u} (before the first one when none is). */
+    private static int searchHi(double[] line, int lo, double u) {
+        int k = line.length - 1;
+        while (k >= 0 && line[k] > u + SEARCH) {
+            k--;
+        }
+        return lo + k;
     }
 
     // ------------------------------------------------------------------ stage 2: block layout
@@ -168,10 +263,13 @@ public final class City {
         final List<Exit> exits;
         final AtomicReferenceArray<List<Lot>> lots;
 
-        Layout(int n, long seed) {
-            this.n = n;
+        final CityShape shape;
+
+        Layout(CityShape shape, long seed) {
+            this.shape = shape;
+            this.n = Math.max(Math.max(-shape.iMin(), shape.iMax()), Math.max(-shape.jMin(), shape.jMax()));
             this.w = 2 * n + 1;
-            this.blocks = (LAST - FIRST + 1) * (LAST - FIRST + 1);
+            this.blocks = shape.count();
             this.nw = 2 * n + 2;
             this.corner = new byte[nw * nw];
             this.lots = new AtomicReferenceArray<>(w * w);
@@ -228,9 +326,9 @@ public final class City {
             this.exits = List.copyOf(ex);
         }
 
-        /** Whether block (i, j) belongs to the city: the GRID x GRID blocks FIRST..LAST in both directions. */
+        /** Whether block (i, j) belongs to the city. */
         boolean isCity(int i, int j) {
-            return i >= FIRST && i <= LAST && j >= FIRST && j <= LAST;
+            return shape.contains(i, j);
         }
 
         int corner(int i, int j) {
@@ -273,19 +371,16 @@ public final class City {
         return l;
     }
 
-    /**
-     * The fixed grid: GRID x GRID blocks (blocks -1..0 for GRID = 2), 3 x 3 streets, 9 crossings (1 of 4 ways in the
-     * middle, 4 of 3 ways on the border, 4 of 2 ways at the corners). The terrain under it is filled or cut
-     * to the city level.
-     */
+    /** The streets, crossings and highway exits of the blocks of the shape. */
     private Layout computeLayout() {
-        return new Layout(Math.max(-FIRST, LAST), seed);
+        return new Layout(shape, seed);
     }
 
     public int blockCount() {
         return layout().blocks;
     }
 
+    /** Half the side of the square of block indices around (0, 0) that holds every block of the city. */
     public int gridHalf() {
         return layout().n;
     }
@@ -358,7 +453,7 @@ public final class City {
         public boolean lot;
         /** Distance beyond the outer edge of the nearest street; negative inside a street, +inf when far. */
         public double edge;
-        /** Grid block containing the column. */
+        /** Grid block containing the column (outside the lines of the city: the block just beyond them). */
         public int bi;
         public int bj;
 
@@ -388,16 +483,16 @@ public final class City {
         h.reset();
         double u = x;
         double v = z;
-        int bi = (int) Math.floor((u - u0) / SX);
-        int bj = (int) Math.floor((v - v0) / SZ);
+        int bi = cell(uLine, shape.iMin(), u);
+        int bj = cell(vLine, shape.jMin(), v);
         h.bi = bi;
         h.bj = bj;
         double hw = Params.STREET_HW;
         double lane = Params.STREET_LANE_HW;
-        int iLo = (int) Math.ceil((u - SEARCH - u0) / SX);
-        int iHi = (int) Math.floor((u + SEARCH - u0) / SX);
-        int jLo = (int) Math.ceil((v - SEARCH - v0) / SZ);
-        int jHi = (int) Math.floor((v + SEARCH - v0) / SZ);
+        int iLo = searchLo(uLine, shape.iMin(), u);
+        int iHi = searchHi(uLine, shape.iMin(), u);
+        int jLo = searchLo(vLine, shape.jMin(), v);
+        int jHi = searchHi(vLine, shape.jMin(), v);
         // crossings: a 33 x 33 square of lanes, smooth stone 3 x 3 in the corners, and sidewalk along the sides
         // that have no street (the border of the city)
         for (int j = jLo; j <= jHi; j++) {
@@ -438,10 +533,10 @@ public final class City {
                 if (consider(h, Math.abs(u - U(i)))) {
                     markCandidate = true;
                     markAlong = v - V(bj) - hw;
-                    markRun = SZ - (int) (2 * hw);
+                    markRun = shape.rowRun(bj);
                 }
-                crossCandidate |= crosswalk(u - U(i), v - V(bj) - hw, SZ - (int) (2 * hw));
-                StreetLights.lampCandidate(h, seed, u - U(i), v - V(bj) - hw, SZ - (int) (2 * hw), 0, i, bj);
+                crossCandidate |= crosswalk(u - U(i), v - V(bj) - hw, shape.rowRun(bj));
+                StreetLights.lampCandidate(h, seed, u - U(i), v - V(bj) - hw, shape.rowRun(bj), 0, i, bj);
             }
         }
         // east-west streets
@@ -450,10 +545,10 @@ public final class City {
                 if (consider(h, Math.abs(v - V(j)))) {
                     markCandidate = true;
                     markAlong = u - U(bi) - hw;
-                    markRun = SX - (int) (2 * hw);
+                    markRun = shape.colRun(bi);
                 }
-                crossCandidate |= crosswalk(v - V(j), u - U(bi) - hw, SX - (int) (2 * hw));
-                StreetLights.lampCandidate(h, seed, v - V(j), u - U(bi) - hw, SX - (int) (2 * hw), 1, bi, j);
+                crossCandidate |= crosswalk(v - V(j), u - U(bi) - hw, shape.colRun(bi));
+                StreetLights.lampCandidate(h, seed, v - V(j), u - U(bi) - hw, shape.colRun(bi), 1, bi, j);
             }
         }
         h.mark = h.count == 1 && markCandidate && dash((int) Math.floor(markAlong), markRun);
@@ -500,13 +595,23 @@ public final class City {
     }
 
     /**
-     * Distance from (x, z) to the outer edge of the city's border streets, 0 inside: every block has its 4 streets, so
-     * the city is the rectangle of its border streets (its slopes reach {@link Params#CITY_SKIRT} beyond).
+     * Distance from (x, z) to the outer edge of the city's border streets, 0 inside: the city is its blocks, each with
+     * the streets around it (its slopes reach {@link Params#CITY_SKIRT} beyond).
      */
     public double distanceOutside(double x, double z) {
-        double dx = Math.max(Math.max(U(FIRST) - Params.STREET_HW - x, x - U(LAST + 1) - Params.STREET_HW), 0);
-        double dz = Math.max(Math.max(V(FIRST) - Params.STREET_HW - z, z - V(LAST + 1) - Params.STREET_HW), 0);
-        return Math.hypot(dx, dz);
+        double hw = Params.STREET_HW;
+        double best = Double.POSITIVE_INFINITY;
+        for (int j = shape.jMin(); j <= shape.jMax(); j++) {
+            for (int i = shape.iMin(); i <= shape.iMax(); i++) {
+                if (!shape.contains(i, j)) {
+                    continue;
+                }
+                double dx = Math.max(Math.max(U(i) - hw - x, x - U(i + 1) - hw), 0);
+                double dz = Math.max(Math.max(V(j) - hw - z, z - V(j + 1) - hw), 0);
+                best = Math.min(best, Math.hypot(dx, dz));
+            }
+        }
+        return best;
     }
 
     /** Rows of a crosswalk along the street, and lane rows between it and the crossing. */

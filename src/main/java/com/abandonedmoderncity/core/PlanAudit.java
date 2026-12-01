@@ -190,10 +190,10 @@ public final class PlanAudit {
                 }
                 // segment midpoints
                 if (c.xSegment(i, j)) {
-                    streets.add(mid(c, c.U(i), c.V(j) + c.SZ / 2.0));
+                    streets.add(mid(c, c.U(i), (c.V(j) + c.V(j + 1)) / 2));
                 }
                 if (c.zSegment(i, j)) {
-                    streets.add(mid(c, c.U(i) + c.SX / 2.0, c.V(j)));
+                    streets.add(mid(c, (c.U(i) + c.U(i + 1)) / 2, c.V(j)));
                 }
             }
         }

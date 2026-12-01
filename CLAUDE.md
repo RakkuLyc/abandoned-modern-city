@@ -47,15 +47,16 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
 ## Specification (current)
 
 ### Cities and streets
-- Every city is a rigid grid of 2 × 2 blocks of 180 × 120 of free ground (`Params.GRID`, `BLOCK_LONG_RUN` /
-  `BLOCK_SHORT_RUN`; street axes 213 and 153 apart, `BLOCK_LONG` / `BLOCK_SHORT`): 3 × 3 streets, 9 crossings,
-  ~459 × ~339 blocks with the streets. Each city draws (50%) whether the long side of its blocks runs east-west or
-  north-south (`City.longX`).
+- Every city is 2 × 2 blocks of 180 × 120 of free ground (`City.shapeOf`, a `core/CityShape` of blocks −1..0 with
+  every column and row at `Params.BLOCK_LONG_RUN` / `BLOCK_SHORT_RUN`; street axes 213 and 153 apart, the box of the
+  lines centered on the city center): 3 × 3 streets, 9 crossings, ~459 × ~339 blocks with the streets. Each city
+  draws (50%) whether the long side of its blocks runs east-west or north-south (`City.longX`).
 - A city stands in the middle of each world cell of `cellSize` (736 by default, `Params.DEFAULT`) when `cityChance`
   (0.7) draws it and the middle is not mostly water nor higher than `maxCityLevel` (150); no position jitter. Water is
   filled and hills are cut to the city's level. Neighbouring centers are `cellSize` apart; the highway between their
-  edges is ~277 to ~397 long. Every city reaches 230 from its center (`Params.GRID_RADIUS`); its area of influence
-  (`Params.influence`) is the half diagonal of the city (286) + 10 (`INFLUENCE_SLACK`) + a slope of 32 + 4 = ~332, so a
+  edges is ~277 to ~397 long. Every city reaches 230 from its center (`City.radius`, from the outer edges of its border
+  streets); its area of influence (`City.influence`, `City.influence(halfX, halfZ)`; the largest of any city
+  `Params.influence()`) is the half diagonal of the city (286) + 10 (`INFLUENCE_SLACK`) + a slope of 32 + 4 = ~332, so a
   cell needs at least 734 (`Params.MIN_CELL_SIZE`; `Params.margin` = 335). NeoForge raises a `cellSize` under 734 to
   734 and keeps the other values.
 - A street is 33 wide: 3 `smooth_stone` (sidewalk) + 27 `polished_deepslate` (lanes) + 3 `smooth_stone`

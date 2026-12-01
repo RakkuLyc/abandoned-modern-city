@@ -732,3 +732,12 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   changed it to 0 the same day, before approving the stage (jar e1.1): 26.4% of the cities have no cut, and 0.90% have
   no large block (with 1 to n / 2 every city had a fused block, always large, and none was without one). Found while writing it: the plan said that with the
   cuts a city keeps 3 or more blocks; it keeps 2 or more (a city of 4 with 2 cuts has 2).
+- **Every city takes its shape as data** (1 Dec 2026, stage 2 of the branch `malha-livre`; the world does not change).
+  `City` no longer has a fixed grid: it gets a `CityShape` (`City.shapeOf`, for now 2 × 2 full blocks, blocks −1..0),
+  its street lines are the runs of the shape added up and centered on the city center (`U`/`V` from arrays of lines),
+  and its radius and area of influence come from the outer edges of its border streets (`City.influence(halfX,
+  halfZ)`; the largest, `Params.influence()`, from the shape of `City.shapeOf`). What it replaced: `Params.GRID`,
+  `BLOCK_LONG`, `BLOCK_SHORT`, `GRID_RADIUS` and `GRID_HALF_SHORT`, `City.FIRST`/`LAST`, `SX`/`SZ` and `u0`/`v0`;
+  `distanceOutside` measures to the nearest block with its streets (the same value for the 2 × 2); the site check
+  (`trySite`) samples the same 9 points, with the radius of the shape. `FingerprintTest` changed in 2 lines (the steps
+  of the first column and row instead of `SX`/`SZ`) and none of its 11 values.

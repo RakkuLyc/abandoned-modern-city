@@ -116,7 +116,7 @@ Each terrain runs with the seeds `20261104`, `-3297019724594858492` and `42`, on
 
 ## 2. What is checked
 
-### Unit (98 tests)
+### Unit (99 tests)
 
 | Test | Checks |
 |---|---|
@@ -124,6 +124,7 @@ Each terrain runs with the seeds `20261104`, `-3297019724594858492` and `42`, on
 | `ProfileTest.halfBlockStepsAreEvenlySpaced` | on a climb, the half-slab steps are at least 4 blocks apart |
 | `ProfileTest.classificationRunsAreClean` | 2,000 profiles: junctions always on the ground, tunnels ≥ 16, dry bridges ≥ 8, all the water outside the junctions is bridge |
 | `WorldPlanTest.villageCreaturesAreRemovedInTheCityAndItsMargin` | in 30 cities: the center counts as city; walking out from the center, the area holds up to 32 blocks (±1) past the last street or lot column and not farther |
+| `WorldPlanTest.theReachOfTheCitiesAndTheSmallestCell` | `Params.influence()` exactly `hypot(230, 170) + 10 + 32 + 4`, `margin()` 335, `MIN_CELL_SIZE` 734; in every city of the 7 terrains: 4 blocks, 459 × 339 (or 339 × 459), `radius` 230, `influence` the same value, the outer edges of the border streets 229 and 230 from the center along the long side |
 | `WorldPlanTest.theEdgeOfACityIsItsBorderStreets` | in 30 cities, from the center in the 4 directions: `City.distanceOutside` is 0 up to the last street or lot column and then grows 1 a block (±1), 60 blocks out |
 | `WorldPlanTest.nearCityOrHighwayMatchesTheDistanceToEveryCityAndHighway` | flat and hills terrains, every 13 blocks over 4 × 4 cells (51,529 points): `WorldPlan.nearCityOrHighway(48)` (the bunkers of Outpost Zero) equals a brute force over every city (`CITY_SKIRT` + 48 from the border streets) and every whole highway (`HIGHWAY_HW` + `HIGHWAY_SKIRT` + 48 from the centerline, all its segments), and so do `nearCity` and `nearHighway` each with its part; 28,840 near, 22,689 away. Sensitivity, 24 Nov 2026 (not committed): looking for the highway segments within 1 chunk only fails at once |
 | `WorldPlanTest.theSpawnStandsOutsideTheNearestCityAwayFromHighwaysAndOtherCities` | flat, hills, mixed and islands terrains, 2 seeds, starting points every 97 blocks over the 2 × 2 cells around 0, 0 (512 per terrain): `SpawnSpot.find` (the spawn of a new world, `spawnNearCity`) gives the same spot twice, 150 (±1.5) outside the border streets of its city and as far or farther from every other city of cells −5..5, beyond the slopes of every highway of those cities by its tier of `HIGHWAY_CLEAR` (a brute force over all their segments), on dry ground; on flat and hills every point gets one. Result (24 Nov 2026): 512 spots of 512 on each terrain, all with the first tier (118 beyond the slopes), 508 outside the city nearest to the start, at most 454 blocks from the start (708 on mixed, 1,011 on islands). Sensitivity, 24 Nov 2026 (not committed): the highway clearance 40 smaller fails at once |
@@ -499,6 +500,14 @@ road on the ground, without a bridge wall).
 
 ## 6. Current results (version 1.1.1, not released; 1.1.0 released 27 Nov 2026)
 
+**Branch `malha-livre`, jar `2.0.0-malha-livre-e2` (1 Dec 2026, stage 2 of the free-grid cities):** every city takes
+its shape as data (`City.shapeOf`, still 2 × 2 full blocks); `Params.GRID`, `City.FIRST`/`LAST` and `SX`/`SZ` gone.
+The world must not change. Checked: 99 unit tests pass and `FingerprintTest` keeps its 11 values (2 lines of it
+changed: the steps of the first column and row instead of `SX`/`SZ`); the printed output of every test, against
+that of e1.1, the same line for line but the time of `FingerprintTest`; `MIN_CELL_SIZE` 734 and `Params.influence()`
+332.0069929215018 whichever of `City`, `Params` and `CityShape` a new JVM loads first; the full battery of 20261027
+identical to the reference, 1.60 ms per chunk (the row of 1 Dec, stage 2).
+
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e1.1` (1 Dec 2026, stage 1, asked by the user):** the cuts drawn from 0
 to n / 2 instead of 1 to n / 2 (`CityShape.cutsDrawn`). Checked: the jar is that of e1 but `CityShape.class` and the
 version line; 98 unit tests pass, `FingerprintTest` unchanged; the full battery of 20261027 identical to the reference
@@ -641,6 +650,7 @@ both references (full and quick with `structureOvergrowth = false`). The world i
 
   | Seed | Scope | Date | Version | Result |
   |---|---|---|---|---|
+  | 20261027 | full | 1 Dec | **branch `malha-livre`, stage 2** (`mod_version` 2.0.0-malha-livre-e2: `City` takes its shape as data, still 2 × 2; the world must not change) | PASS, 1.60 ms per chunk (8,364 chunks; 1.59 before the fix of the loading order, also identical), 0 generation errors; `compare_battery.py`: 8 targets, 8 `mod blocks:` digests, identical to the reference |
   | 20261027 | full | 1 Dec | **branch `malha-livre`, stage 1.1** (`mod_version` 2.0.0-malha-livre-e1.1: the cuts of `core/CityShape` from 0 to n / 2, used by nothing) | PASS, 1.60 ms per chunk (8,364 chunks), 0 generation errors; `compare_battery.py`: 8 targets, 8 `mod blocks:` digests, identical to the reference |
   | 20261027 | full | 1 Dec | **branch `malha-livre`, stage 1** (`mod_version` 2.0.0-malha-livre-e1: `core/CityShape` added, used by nothing) | PASS, 1.67 ms per chunk (8,364 chunks), 0 generation errors; `compare_battery.py`: 8 targets, 8 `mod blocks:` digests, identical to the reference |
   | 20261027 | full | 1 Dec | **branch `malha-livre`, stage 0** (`mod_version` 2.0.0-malha-livre-e0, no other change from `b654636`) | PASS, 1.65 ms per chunk (8,364 chunks), 0 generation errors; `compare_battery.py`: 8 targets, 8 `mod blocks:` digests, identical to the reference |

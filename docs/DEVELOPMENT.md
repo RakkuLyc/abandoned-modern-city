@@ -263,12 +263,14 @@ cells of 648 and got 4 entrances; on 12 Nov 2026 the city blocks became 180 × 1
 core/   the pure planner (no Minecraft classes), tested with JUnit
   Params          all the fixed geometry (widths, blocks, ramps, tunnels, bridges) + the config values
   Terrain         interface: natural ground height and water per column
-  City            stage 1 (is there a city? center, height) and stage 2 (streets, crossings, highway exits, the
-                  lots of each block, cached)
+  City            stage 1 (is there a city? center, shape, height) and stage 2 (streets, crossings, highway exits,
+                  the lots of each block, cached); the street lines from the runs of the shape, centered on the
+                  city center; the radius and area of influence from the outer edges of its border streets
   CityShape       the shape of a city: its blocks (4 to 12, by weights), the free ground of each column and row
                   (70, 85 or 100% of 180 x 120), the inner streets cut (0 to n / 2 pairs of blocks fused); a pure
-                  function of the city seed, inside 1400 a side. Not used by the world yet (branch malha-livre,
-                  stage 1 of the free-grid cities; the world still has the 2 x 2 grid of City)
+                  function of the city seed, inside 1400 a side (`draw`), or given block by block (`of`). Every
+                  city takes its shape from `City.shapeOf`: for now 2 x 2 full blocks (branch malha-livre, stage 2;
+                  `draw` is not used by the world yet)
   CityRings       what stands in the blocks of a city: the rings of structures drawn for the whole city, the 2 gas
                   stations, the special structures (~1 city in 5), the parks in a corner, the nature of the rest
   StreetLights    the street lights: where they stand, the 5 abandoned variants and the block at each height

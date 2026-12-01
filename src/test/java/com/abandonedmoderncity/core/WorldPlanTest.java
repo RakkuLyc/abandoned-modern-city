@@ -170,6 +170,36 @@ class WorldPlanTest {
         }
     }
 
+    /**
+     * The reach of the cities: every city is 2 x 2 full blocks (459 x 339 with the streets), 230 from its center along
+     * its long side and 170 along the short one, an area of influence of ~332 and a smallest cell of 734.
+     */
+    @Test
+    void theReachOfTheCitiesAndTheSmallestCell() {
+        double influence = Math.hypot(230, 170) + Params.INFLUENCE_SLACK + Params.CITY_SKIRT + 4;
+        assertEquals(influence, Params.influence());
+        assertEquals(335, Params.margin());
+        assertEquals(734, Params.MIN_CELL_SIZE);
+        int cities = 0;
+        for (TestTerrain.Kind kind : TestTerrain.Kind.values()) {
+            for (City c : allCities(plan(SEEDS[0], kind))) {
+                cities++;
+                assertEquals(4, c.blockCount(), c.toString());
+                assertEquals(c.longX ? 459 : 339, c.shape.width(), c.toString());
+                assertEquals(c.longX ? 339 : 459, c.shape.depth(), c.toString());
+                assertEquals(230, c.radius, c.toString());
+                assertEquals(influence, c.influence, c.toString());
+                // the outer edges of the border streets: 229 and 230 from the center along the long side
+                double hw = Params.STREET_HW;
+                double[] longSide = c.longX ? new double[]{c.U(-1) - hw, c.U(1) + hw} : new double[]{c.V(-1) - hw, c.V(1) + hw};
+                int center = c.longX ? c.cx : c.cz;
+                assertEquals(center - 229, longSide[0], c.toString());
+                assertEquals(center + 230, longSide[1], c.toString());
+            }
+        }
+        assertTrue(cities > 20, "cities: " + cities);
+    }
+
     @Test
     void theEdgeOfACityIsItsBorderStreets() {
         WorldPlan p = plan(SEEDS[0], TestTerrain.Kind.FLAT);
@@ -684,7 +714,7 @@ class WorldPlanTest {
                     if (!c.xSegment(i, j) || c.cornerAt(i, j) != 0 || c.cornerAt(i, j + 1) != 0) {
                         continue;
                     }
-                    int z = (int) Math.floor(c.V(j) + c.SZ / 2.0);
+                    int z = (int) Math.floor((c.V(j) + c.V(j + 1)) / 2);
                     int xc = (int) Math.floor(c.U(i));
                     int width = 0;
                     for (int x = xc - 24; x <= xc + 24; x++) {

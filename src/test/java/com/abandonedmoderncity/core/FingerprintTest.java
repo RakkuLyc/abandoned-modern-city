@@ -183,8 +183,9 @@ class FingerprintTest {
         d.i(c.level);
         d.d(c.influence);
         d.b(c.longX);
-        d.i(c.SX);
-        d.i(c.SZ);
+        // the steps of the first column and row (every column and row of a city is the same for now)
+        d.i(c.shape.colRun(c.shape.iMin()) + CityShape.STREET);
+        d.i(c.shape.rowRun(c.shape.jMin()) + CityShape.STREET);
         d.i(c.yardCode());
         for (City.Exit e : c.exits()) {
             exit(d, e);
