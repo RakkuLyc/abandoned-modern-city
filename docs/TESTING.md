@@ -525,7 +525,7 @@ too; not traced), 1 FAIL (1: the vine of finding 87, Minecraft's own); quick wit
 Xaero's minimap and world map, Distant Horizons, a creative flight mod and optimization mods added at the user's
 choice): the jar loaded with no error of the mod; `/amcs locate city` found a city of radius 469; `/amcs plan` twice
 PLAN OK; `/amcs audit` 416 failures, every one of Minecraft's random ticks around a player (finding 82: grass to dirt,
-vines grown, under the street lights and over the streets).
+vines grown, under the street lights and over the streets). Approved by the author (1 Dec 2026).
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e3.2` (1 Dec 2026, stage 3.2):** the neighbour repair also takes away the
 persistent leaves over a road (finding 86). 105 unit tests pass (`FingerprintTest` unchanged: the repair is not in the
