@@ -531,7 +531,7 @@ account, a new world with cheats, seed −1812145488381475664): the jar loaded w
 city); `/amcs audit` 3 times: 303, 63 and 30 failures, every one of the kinds Minecraft's random ticks make around a
 player (finding 82: grass turned to dirt under trunks, grass spread onto dirt, vines grown on the buildings, under
 the street lights' arms and over the streets), the most where the player had stayed longest (2 min 13 s after
-arriving); not checked block by block against a world generated without a player.
+arriving); not checked block by block against a world generated without a player. Approved by the author (1 Dec 2026).
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e2` (1 Dec 2026, stage 2 of the free-grid cities):** every city takes
 its shape as data (`City.shapeOf`, still 2 × 2 full blocks); `Params.GRID`, `City.FIRST`/`LAST` and `SX`/`SZ` gone.
