@@ -771,4 +771,10 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
     the places), the highway test's brute force skipping the highways whose box is farther than the distance asked
     (the same points: 28 min → 12 s). `FingerprintTest` encodes every run of the shape; all its values but
     `structures` and `weathering` changed.
+- **The persistent leaves over the roads** (1 Dec 2026, stage 3.2 of the branch `malha-livre`): the neighbour repair took
+  away only natural decoration over a road (`ChunkBuilder.isDecoration`, which leaves out persistent leaves: those a
+  structure or a player places); an overgrown ruined portal of a chunk decorated later put netherrack on the top of a
+  street light of its built neighbour and a persistent jungle leaf on it, and the leaf stayed (finding 86). Now the
+  repair takes away every leaf over a road it did not plan (the crowns completed out of a structure and the leaves of
+  an overgrown street light stay). `mod_version` 2.0.0-malha-livre-e3.2.
 

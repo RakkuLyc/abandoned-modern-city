@@ -63,8 +63,8 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   more than half in water and the cell has no city, else its level is the median height of the dry samples, at least
   sea level + 2, and not above `maxCityLevel`, 150); no position jitter. Water is filled and hills are cut to the
   city's level. Neighbouring centers are `cellSize` apart; the highways between neighbours are ~1230 to ~2200 long
-  (10th to 90th percentile on the flat synthetic terrain, median ~1410). A city reaches up to 656 from its center along x or
-  z (`City.radius`, the outer edges of its border streets: steps adding up to S reach ceil(S / 2) + 17 on one side,
+  (10th to 90th percentile on the flat synthetic terrain, median ~1410). A city reaches up to 656 from its center along x
+  or z (`City.radius`, the outer edges of its border streets: steps adding up to S reach ceil(S / 2) + 17 on one side,
   floor(S / 2) + 16 on the other); its area of influence (`City.influence`, `City.influence(halfX, halfZ)`) is the
   half diagonal of that box + 10 (`INFLUENCE_SLACK`) + a slope of 32 + 4. The largest of any city
   (`Params.influence()`, `City.LARGEST_INFLUENCE`, by enumeration of the widest boxes a shape can have: 6 × 7 full
@@ -160,9 +160,11 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   edge the plan clears the column: above a street or highway on the ground and its wall, or above the floor of a lot,
   `Planned.clears`) is removed, at any height (the search is `core/LooseGroups`); groups over 20,000 blocks count as
   standing (`LooseGroups.MAX_GROUP`). The neighbour repair also removes what a chunk decorated later grew into the
-  bridge holes. The audit's `vegetation_floating` fails a group only within 7 columns (`Floating.MOD_REACH`) of a road,
-  lot or tunnel wall or of a slope whose ground the mod moved, and for a tunnel (its lanes and walls) only a group
-  that starts at most 7 above its ceiling (the mod builds nothing higher there); Minecraft's own floating groups (the
+  bridge holes and, over a road (up to 48), every leaf it did not plan, persistent ones too (an overgrown ruined portal
+  of a chunk decorated later puts them on its netherrack). The audit's `vegetation_floating` fails a group only within
+  7 columns (`Floating.MOD_REACH`) of a road, lot or tunnel wall or of a slope whose ground the mod moved, and for a
+  tunnel (its lanes and walls) only a group that starts at most 7 above its ceiling (the mod builds nothing higher
+  there); Minecraft's own floating groups (the
   jungle vines of the hills over the tunnels, those far from the mod) are counted in `vegetation_floating_vanilla`;
   the audit reads past its area as support.
 

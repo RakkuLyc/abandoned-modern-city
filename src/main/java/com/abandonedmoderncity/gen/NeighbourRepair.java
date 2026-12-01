@@ -11,6 +11,7 @@ import com.abandonedmoderncity.core.WorldPlan;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
@@ -193,8 +194,11 @@ final class NeighbourRepair {
                                 continue;
                             }
                             BlockState s = section.getBlockState(lx, y & 15, lz);
-                            // (the planned crowns and the vines and leaves of a street light stay)
-                            if (ChunkBuilder.isDecoration(s) && !crowns.containsKey(BlockPos.asLong(x, y, z))
+                            // (the planned crowns and the vines and leaves of a street light stay); persistent leaves
+                            // too: an overgrown ruined portal of a chunk decorated later puts some on the netherrack it
+                            // spreads, on top of a street light (finding 86)
+                            if ((ChunkBuilder.isDecoration(s) || s.is(BlockTags.LEAVES))
+                                    && !crowns.containsKey(BlockPos.asLong(x, y, z))
                                     && Palette.lampBlock(lamp, y - ys) == null) {
                                 region.setBlock(p.set(x, y, z), Palette.AIR, Block.UPDATE_CLIENTS);
                                 Floating.seedAround(p.asLong(), seeds);
