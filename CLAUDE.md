@@ -56,8 +56,12 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   row along z, 70, 85 or 100% (`CityShape.SIZE_LEVELS`, each as likely) of 180 × 120 (`Params.BLOCK_LONG_RUN` /
   `BLOCK_SHORT_RUN`): 126, 153 or 180 by 84, 102 or 120, so the streets stay straight; the box of the street lines is
   centered on the city center. Each city draws (50%) whether the long side of its blocks runs east-west or
-  north-south (`City.longX`). The shape also draws 0 to n / 2 cut streets (pairs of blocks), not used yet: every
-  block keeps its 4 streets.
+  north-south (`City.longX`). The shape also draws 0 to n / 2 cut streets (`CityShape.cutsDrawn`, each number as
+  likely; fewer when the shape has no more pairs): the street between two blocks side by side is cut and the two
+  become one block (a pair only, never on the outline; `CityShape.xCut`/`zCut`, `isAnchor`). Its strip is ground of
+  the fused block, whose lots, ring of structures and nature are drawn once, by its anchor (the west or north block),
+  over the rectangle of both (`CityRings.freeRect`); the other block has no lots of its own and `City.lotAt` finds
+  the anchor's. 26.4% of the cities have no cut.
 - A city stands in the middle of each world cell of `cellSize` (1876 by default, the smallest, `Params.DEFAULT`) when
   `cityChance` (0.7) draws it and its shape fits there (`City.trySite`: the terrain sampled at the middle of each block;
   more than half in water and the cell has no city, else its level is the median height of the dry samples, at least
@@ -72,12 +76,14 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   raises a smaller `cellSize` (such as the 736 of an older config) to 1876 and keeps the other values.
 - A street is 33 wide: 3 `smooth_stone` (sidewalk) + 27 `polished_deepslate` (lanes) + 3 `smooth_stone`
   (`Params.STREET_HW` = 16.5, `STREET_LANE_HW` = 13.5). A segment is the free ground of its column or row + 33
-  of crossing; a 3 × 3 square of `smooth_stone` at each corner of a crossing. No street is ever cut: every block has its
-  4 streets.
+  of crossing; a 3 × 3 square of `smooth_stone` at each corner of a crossing. A crossing whose cut streets leave two in
+  line is no crossing: the street runs straight through it (`City.straightX`/`straightZ`), its center line, crosswalks
+  and street lights laid out over the whole street from one real crossing to the next.
 - Center line on the middle (17th) block, dashes of 11 with gaps of 6, as many as fit, centered: `white_concrete` in
   the city, `yellow_terracotta` on the highways.
-- Crosswalks (`City.crosswalk`): at each end of every segment, 2 lane rows after the square of the crossing, 3 rows
-  (`CROSSWALK_GAP` = 2, `CROSSWALK_DEPTH` = 3) of `white_concrete` stripes 1 wide with gaps of 1, parallel to the
+- Crosswalks (`City.crosswalk`): at each end of every street (at each real crossing), 2 lane rows after the square of
+  the crossing, 3 rows (`CROSSWALK_GAP` = 2, `CROSSWALK_DEPTH` = 3) of `white_concrete` stripes 1 wide with gaps of
+  1, parallel to the
   street, across the 27 lanes (14 stripes); zone `ChunkPlan.CROSSWALK`.
 - Street lights (`core/StreetLights`, `ChunkPlan.F_LAMP`/`F_POLE`): one every 24 blocks (`LAMP_EVERY`) on both sides
   of every segment, facing each other, centered, away from the crosswalks and the crossings ((run − 20) / 24 + 1 a
@@ -127,7 +133,8 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
 
 ### City blocks, nature and parks
 - Every block gets a ring of structures against its sidewalks (below); the rest (the core) is taken over by nature.
-  ~1 block in 8 (`CityRings.PARK_BLOCK_CHANCE`) has a park of 110 × 64 in a drawn corner (`CityRings.PARK_LONG`/
+  ~1 block in 8 (`CityRings.PARK_BLOCK_CHANCE`; a fused pair 1 − (7/8)², ~23%) has a park of 110 × 64 in a drawn
+  corner (`CityRings.PARK_LONG`/
   `PARK_SHORT`, its long side along the block's); the structures then stand along the two other streets, 4+ blocks
   from the park (`Ring.lots` with `keepOut`).
 - Nature (`core/Flora`, `core/Wild`, a `WILD` lot under the whole block; the structures win where they stand): ground
@@ -216,7 +223,9 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
 - In a block: rows on the short sides run corner to corner, rows on the long sides fill what is left; structures
   never touch (gaps of 4 to 17, `Ring.GAP_MIN`/`GAP_MAX`); between the backs of opposite rows the woods of the core,
   with a clearance of 20 to 30 (`Ring.CORE_MIN`/`CORE_MAX`); never two of one model in a block (`Ring.row`); the trees
-  of the cores never enter a structure. ~5.4 structures in a block without a park (7.8 in a full block of 180 × 120, ~52% of its free ground covered).
+  of the cores never enter a structure. ~6.8 structures in a block without a park, a fused pair counted once (7.8 in
+  a full block of 180 × 120, ~52% of its
+  free ground covered).
   The ramp building (102 × 72) only fits the rows of the short sides or a long side whose woods are narrow.
 - Limits per city (`Structures.LIMITS`, the rings of the whole city drawn at once, `CityRings.rings`, a group at its
   limit drawn again): pharmacies 3, workshops 2, every building and every special structure at most once (`Def.onePerCity`),
@@ -225,7 +234,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   blocks, a drawn row and its 1st or 2nd place (`CityRings.gasStations`, `Ring.Forced`; one that does not fit goes on
   to the next row or block). The special structures (the ramp building and the crash building), at most 2 per city
   (`Structures.LIMITS`), only in the cities that draw `CityRings.SPECIAL_CHANCE` = 0.40 (`CityRings.allowsSpecial`):
-  ~19% of the cities have one, the ramp building ~8%, the crash building ~13%, both ~1.7% (`WorldPlanTest`).
+  ~22% of the cities have one, the ramp building ~12%, the crash building ~16%, both ~7% (`WorldPlanTest`).
 - Barrels of the buildings (`core/Barrels`, types `buildings_*` and `special_buildings_*`, `Structures.isBuildingType`), drawn per copy (the lot's seed, or a random one
   for `/amcs spawn`, and the barrel's cell): 70% taken out (`Barrels.GONE`; in a stack the top ones), the others
   become single chests facing where the barrel faced; a barrel that holds something (a block on its top, something
@@ -291,7 +300,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   or down, the one with the fewest guards first; else an exploration spot away from them; the rooms open onto the
   street only when the house has no room elsewhere. In 300 copies of each house (`SpawnerDrawTest`): every copy its 1,
   always guarding a container; the copies share its few places near the containers (the garage house 5, the modern
-  house 8, the others 37 to 85 in 300 copies). ~19 houses per city (57.6% of the structures): ~19 spawners per city.
+  house 8, the others 37 to 85 in 300 copies). ~18 houses per city (56.1% of the structures): ~18 spawners per city.
 - Commands (`command/StructureCommands`): `/amcs locate structure <category> [name]` (the nearest planned one,
   coordinates on the sidewalk in front of it) and `/amcs spawn <category> <name>` (2 blocks in front of the player,
   front toward the player, ground on the block the player stands on, the same rules as in the city with loot);

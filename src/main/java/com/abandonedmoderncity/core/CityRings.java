@@ -25,13 +25,17 @@ public final class CityRings {
         return blockLots(bi, bj, r[0], r[1], r[2], r[3]);
     }
 
-    /** Free rectangle {x0, z0, x1, z1} of block (bi, bj): the ground between its four sidewalks. */
+    /**
+     * Free rectangle {x0, z0, x1, z1} of block (bi, bj): the ground between its four sidewalks; for the anchor of a
+     * fused pair, that of both blocks and the strip of the street cut between them.
+     */
     private int[] freeRect(int bi, int bj) {
         double hw = Params.STREET_HW;
+        int p = city.shape.partner(bi, bj);
         int x0 = (int) Math.round(city.U(bi) + hw);
-        int x1 = (int) Math.round(city.U(bi + 1) - hw - 1);
+        int x1 = (int) Math.round(city.U(p == CityShape.EAST ? bi + 2 : bi + 1) - hw - 1);
         int z0 = (int) Math.round(city.V(bj) + hw);
-        int z1 = (int) Math.round(city.V(bj + 1) - hw - 1);
+        int z1 = (int) Math.round(city.V(p == CityShape.SOUTH ? bj + 2 : bj + 1) - hw - 1);
         return new int[]{x0, z0, x1, z1};
     }
 
@@ -51,16 +55,21 @@ public final class CityRings {
         return new int[]{x0, z0, x0 + pw - 1, z0 + ph - 1};
     }
 
-    /** Whether block (bi, bj) has a park (in one of its corners). */
+    /**
+     * Whether block (bi, bj) has a park (in one of its corners): {@link #PARK_BLOCK_CHANCE} for a block, 1 - (1 -
+     * PARK_BLOCK_CHANCE)^2 for a fused pair (as if each of its two blocks had drawn).
+     */
     private boolean parkBlock(int bi, int bj) {
-        return Hash.unit(Hash.of(city.seed, 0x52494E47L, bi, bj)) < PARK_BLOCK_CHANCE;
+        int cells = city.shape.partner(bi, bj) == CityShape.NONE ? 1 : 2;
+        return Hash.unit(Hash.of(city.seed, 0x52494E47L, bi, bj)) < 1 - Math.pow(1 - PARK_BLOCK_CHANCE, cells);
     }
 
     /** The rings of structures of all the blocks of the city, keyed by {@link Cache#key} of the block (lazy). */
     private volatile Map<Long, List<Lot>> rings;
 
     /**
-     * Rings of the whole city at once, block by block in a fixed order (north to south, west to east), so that the
+     * Rings of the whole city at once, block by block in a fixed order (north to south, west to east; a fused pair once,
+     * by its anchor, over the rectangle of both), so that the
      * spawn limits per city ({@link Structures#LIMITS}) hold whatever block is asked for first. A city that does not
      * draw {@link #SPECIAL_CHANCE} starts with the {@code special} group full: none of it is ever drawn there. Every
      * city has exactly 2 gas stations ({@link #gasStations}): the {@code gas_station} group starts full, so the rings
@@ -77,7 +86,7 @@ public final class CityRings {
                 List<long[]> blocks = new ArrayList<>();
                 for (int bj = -L.n; bj <= L.n; bj++) {
                     for (int bi = -L.n; bi <= L.n; bi++) {
-                        if (L.isCity(bi, bj)) {
+                        if (L.shape.isAnchor(bi, bj)) {
                             blocks.add(new long[]{bi, bj});
                         }
                     }

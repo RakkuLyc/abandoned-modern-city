@@ -81,24 +81,25 @@ import org.junit.jupiter.api.Test;
  * false lots stays d0d94732... before and after); every part but structures and weathering when every city drew its
  * shape (4 to 12 blocks, CityShape.draw, the default cell 1876; branch malha-livre, stage 3), with the highway exits
  * only where the way out is clear and the outermost of a side, and the bridge holes drawn on the exact position along
- * the highway (chunks alone moved with that). Change them
+ * the highway (chunks alone moved with that); layout, chunks, lots, roads, lamps, crowns, benches when the streets between fused pairs of blocks were cut,
+ * their strip given to the fused block and a crossing left straight drawn as one street (stage 4). Change them
  * only in a commit that is meant to change the world, and say so in it.
  */
 class FingerprintTest {
     private static final Map<String, String> EXPECTED = new LinkedHashMap<>();
 
     static {
-        EXPECTED.put("layout", "39895066211fc8420719559f89d043ac6f37be8ad3ac416f93b9511f25abf579");
+        EXPECTED.put("layout", "653c01c0a06b6a299c5670aef249ddaa83fdc017bd3ae1004bfe2222a6fc8a44");
         EXPECTED.put("highways", "09ffa0bd5acb9f364ebfdd3513ca204a94769b8928834ed1dd2195daf1cd4de4");
         EXPECTED.put("village", "f387b2ef57c033d1a962f9ea1304dda52e6cb2a26320991915948745ee54a96b");
-        EXPECTED.put("chunks", "4c3a0f0388a39679b26b62c71c910335ffdcf9f9c01b9b9fd6bdb74e49e1e246");
-        EXPECTED.put("lots", "9fa48bcdcb055ceb3c12f6ee6ae70541b6cf40aefb11cebec5f50a4d515e86ff");
-        EXPECTED.put("roads", "f32615cdaefb734699773a833ac3c9d6242939d620eb6b8dc0287ec875b4932a");
-        EXPECTED.put("lamps", "96151b9333d187930fb972db9a0b22d8e9782e29bff4e12fa80447f2f7118e60");
-        EXPECTED.put("crowns", "bdd799d6ecf0e03ee8576c1c7199f64d8edece3d3a303b4d0f7276a14e6756cf");
+        EXPECTED.put("chunks", "48164d1165b5a93b1a7df494dcf78a03170c94b690ddd1ce6b0f11a571f765c7");
+        EXPECTED.put("lots", "5410c7961a4799551bc45734b7fc3a8b8022a833edc71cbe7abe32043c0e5162");
+        EXPECTED.put("roads", "69b09a91a4e44c170f002a95ba5f4e083db2a1c240161f8479acef464403b4f6");
+        EXPECTED.put("lamps", "394835a7a092d2d42000ceee4479cc083716afa26fe846cbdfec15771b1ff481");
+        EXPECTED.put("crowns", "3ab79f5abc153814f63fd65ee8b02283259a59a913a5135181e1ee826215f4fc");
         EXPECTED.put("structures", "1816841460dcce963d7f2d2a7ce550c3b04bc94cd1f95c6ba955c3742996026a");
         EXPECTED.put("weathering", "f63f167de64de34e2a9b6d570ed53e887a97c24bd40d13a56d9532694e85b0ce");
-        EXPECTED.put("benches", "ca40fc1496f043c3b42faa659be05a23c94fb1290c5dbb1aac633549b3c99c70");
+        EXPECTED.put("benches", "5387be2b9cdbd034a996b690f55bfb9287e3cf618f5f56fd7e8da402642b84e8");
     }
 
     private final Map<String, Digest> digests = new LinkedHashMap<>();
@@ -206,6 +207,7 @@ class FingerprintTest {
         for (int bj = -n; bj <= n; bj++) {
             for (int bi = -n; bi <= n; bi++) {
                 d.b(c.isCityBlock(bi, bj));
+                d.i(c.shape.partner(bi, bj));
                 List<Lot> lots = c.lots(bi, bj);
                 d.i(lots.size());
                 for (Lot l : lots) {
@@ -273,14 +275,34 @@ class FingerprintTest {
 
     // ------------------------------------------------------------------ chunk plans
 
-    /** The chunks around the first two cities and along the first highway of each terrain (first seed). */
+    private static boolean hasPark(City c) {
+        int n = c.gridHalf();
+        for (int bj = -n; bj <= n; bj++) {
+            for (int bi = -n; bi <= n; bi++) {
+                for (Lot l : c.lots(bi, bj)) {
+                    if (l.park != null) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The chunks around the first two cities (and the first city with a park when neither has one, so that the parks
+     * are covered) and along the first highway of each terrain (first seed).
+     */
     private void chunks() {
         for (TestTerrain.Kind kind : TestTerrain.Kind.values()) {
             WorldPlan p = WorldPlanTest.plan(WorldPlanTest.SEEDS[0], kind);
             List<City> cities = WorldPlanTest.allCities(p);
             TreeSet<Long> keys = new TreeSet<>();
-            for (int n = 0; n < Math.min(2, cities.size()); n++) {
-                City c = cities.get(n);
+            List<City> sampled = new ArrayList<>(cities.subList(0, Math.min(2, cities.size())));
+            if (sampled.stream().noneMatch(FingerprintTest::hasPark)) {
+                cities.stream().filter(FingerprintTest::hasPark).findFirst().ifPresent(sampled::add);
+            }
+            for (City c : sampled) {
                 int r = (int) Math.ceil(c.influence / 16) + 1;
                 int ccx = Math.floorDiv(c.cx, 16);
                 int ccz = Math.floorDiv(c.cz, 16);

@@ -43,7 +43,7 @@ ring around each city block, with per-city limits for pharmacies, workshops and 
 
 | Kind | Where | Shape |
 |---|---|---|
-| city of 4 to 12 blocks | one in the middle of each cell of 1876 blocks (70% of the cells) | its own shape (`core/CityShape`): 4 to 12 blocks (weights 22/19/16/13/10/8/5/4/3 %), grown from block (0, 0), at most 1400 × 1400 with the streets, holes filled; each column and row 70, 85 or 100% of 180 × 120 (126, 153 or 180 by 84, 102 or 120; the long side runs east-west or north-south, drawn per city), straight streets; up to 4 highway entrances, at most one per side, the outermost crossing of the side whose way out is clear of the city |
+| city of 4 to 12 blocks | one in the middle of each cell of 1876 blocks (70% of the cells) | its own shape (`core/CityShape`): 4 to 12 blocks (weights 22/19/16/13/10/8/5/4/3 %), grown from block (0, 0), at most 1400 × 1400 with the streets, holes filled; each column and row 70, 85 or 100% of 180 × 120 (126, 153 or 180 by 84, 102 or 120; the long side runs east-west or north-south, drawn per city), straight streets; 0 to n / 2 streets between two blocks cut, the pair one block (its strip ground of it, a crossing left straight drawn as one street); up to 4 highway entrances, at most one per side, the outermost crossing of the side whose way out is clear of the city |
 
 There is only this kind of city: the octagonal cities and the 3 × 2 highway towns (with the rural_highway pattern and
 the fields) were removed on 7 Nov 2026; the grid went from 4 × 4 blocks of 186 (cells of 2,048) to 2 × 2 blocks of
@@ -272,7 +272,7 @@ core/   the pure planner (no Minecraft classes), tested with JUnit
   CityShape       the shape of a city: its blocks (4 to 12, by weights), the free ground of each column and row
                   (70, 85 or 100% of 180 x 120), the inner streets cut (0 to n / 2 pairs of blocks fused); a pure
                   function of the city seed, inside 1400 a side (`draw`, what every city takes through
-                  `City.shapeOf`), or given block by block (`of`, the tests); the cuts are drawn but not used yet
+                  `City.shapeOf`), or given block by block (`of`, the tests); the cut streets fuse pairs of blocks
   CityRings       what stands in the blocks of a city: the rings of structures drawn for the whole city, the 2 gas
                   stations, the special structures (~1 city in 5), the parks in a corner, the nature of the rest
   StreetLights    the street lights: where they stand, the 5 abandoned variants and the block at each height

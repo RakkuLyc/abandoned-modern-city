@@ -777,4 +777,16 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   street light of its built neighbour and a persistent jungle leaf on it, and the leaf stayed (finding 86). Now the
   repair takes away every leaf over a road it did not plan (the crowns completed out of a structure and the leaves of
   an overgrown street light stay). `mod_version` 2.0.0-malha-livre-e3.2.
+- **Cut streets and fused blocks** (1 Dec 2026, stage 4 of the branch `malha-livre`; the world changes). The cuts
+  that `CityShape` drew since stage 1 are used: the street between the two blocks of a pair is not drawn
+  (`City.Layout.xDrawn`/`zDrawn`), its strip is ground of the fused block, whose lots are drawn once, by its anchor,
+  over the rectangle of both (`CityRings.freeRect`; the other block has none, `City.lotAt` finds the anchor's); the
+  park of a fused pair is drawn with 1 − (7/8)² (as if each block had drawn its 1/8). What it replaced: every block
+  had its 4 streets ("no street is ever cut"). A crossing whose cut streets leave two in line was drawn as a
+  crossing (a square, a gap of 33 in the center line, a crosswalk on each side); the user chose, on a sheet of the
+  plan (`cut_streets.png`), to draw it as one straight street (over leaving the gap and only removing the
+  crosswalks, or keeping both): the center line, crosswalks and street lights are laid out from one real crossing
+  to the next (`City.straightX`/`straightZ`). Tests rewritten as the specification: a degree-2 node is a corner of
+  the outline or a crossing left straight by a cut; a lot column belongs to its block or to the anchor of its pair;
+  a crosswalk at each real crossing only; the street lights counted per street. `mod_version` 2.0.0-malha-livre-e4.
 

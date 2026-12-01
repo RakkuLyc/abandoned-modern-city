@@ -11,9 +11,10 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  * {@link #level}.
  *
  * <h2>Streets</h2>
- * Every block side is a street segment, so every street node of a city of full blocks has degree 2 (a convex corner),
- * 3 (a T on the outline) or 4 (inside): there are no dead ends, and the outer streets form a closed ring. Every
- * segment is a street of the same width.
+ * Every block side is a street segment, but the street between two blocks fused into one ({@link CityShape#xCut},
+ * {@link CityShape#zCut}): its strip is ground of the fused block. A street node has degree 2 (a convex corner, or
+ * a crossing whose two cut segments leave a straight street), 3 (a T) or 4: there are no dead ends, and the outer
+ * streets (never cut) form a closed ring. Every segment is a street of the same width.
  *
  * <h2>Stages</h2>
  * {@link #create} only samples a handful of terrain points (does the cell have a city, where, at what height); the
@@ -421,14 +422,14 @@ public final class City {
             return corner[(i + n) + (j + n) * nw];
         }
 
-        /** North-south line i, block row j. */
+        /** North-south line i, block row j: beside a block of the city and not cut. */
         boolean xDrawn(int i, int j) {
-            return isCity(i - 1, j) || isCity(i, j);
+            return (isCity(i - 1, j) || isCity(i, j)) && !shape.xCut(i, j);
         }
 
-        /** East-west line j, block column i. */
+        /** East-west line j, block column i: beside a block of the city and not cut. */
         boolean zDrawn(int i, int j) {
-            return isCity(i, j - 1) || isCity(i, j);
+            return (isCity(i, j - 1) || isCity(i, j)) && !shape.zCut(i, j);
         }
     }
 
@@ -584,7 +585,9 @@ public final class City {
                 boolean south = L.xDrawn(i, j);
                 boolean west = L.zDrawn(i - 1, j);
                 boolean east = L.zDrawn(i, j);
-                if ((north ? 1 : 0) + (south ? 1 : 0) + (west ? 1 : 0) + (east ? 1 : 0) < 2) {
+                if ((north ? 1 : 0) + (south ? 1 : 0) + (west ? 1 : 0) + (east ? 1 : 0) < 2
+                        || north && south && !west && !east || west && east && !north && !south) {
+                    // no crossing, or one whose cut streets left a straight street: the segments draw it
                     continue;
                 }
                 double a = u - U(i);
@@ -610,28 +613,49 @@ public final class City {
         boolean crossCandidate = false;
         double markAlong = 0;
         int markRun = 0;
-        // north-south streets (only the segment of block row bj can contain v)
+        // north-south streets (only the segment of block row bj can contain v); a street runs from crossing to
+        // crossing, through the crossings its cut side streets left straight (rows a..b)
         for (int i = iLo; i <= iHi; i++) {
             if (L.xDrawn(i, bj) && v >= V(bj) && v <= V(bj + 1)) {
+                int a = bj;
+                while (straightX(L, i, a)) {
+                    a--;
+                }
+                int b = bj;
+                while (straightX(L, i, b + 1)) {
+                    b++;
+                }
+                double along = v - V(a) - hw;
+                int run = (int) Math.round(V(b + 1) - V(a)) - CityShape.STREET;
                 if (consider(h, Math.abs(u - U(i)))) {
                     markCandidate = true;
-                    markAlong = v - V(bj) - hw;
-                    markRun = shape.rowRun(bj);
+                    markAlong = along;
+                    markRun = run;
                 }
-                crossCandidate |= crosswalk(u - U(i), v - V(bj) - hw, shape.rowRun(bj));
-                StreetLights.lampCandidate(h, seed, u - U(i), v - V(bj) - hw, shape.rowRun(bj), 0, i, bj);
+                crossCandidate |= crosswalk(u - U(i), along, run);
+                StreetLights.lampCandidate(h, seed, u - U(i), along, run, 0, i, a);
             }
         }
-        // east-west streets
+        // east-west streets (columns a..b)
         for (int j = jLo; j <= jHi; j++) {
             if (L.zDrawn(bi, j) && u >= U(bi) && u <= U(bi + 1)) {
+                int a = bi;
+                while (straightZ(L, a, j)) {
+                    a--;
+                }
+                int b = bi;
+                while (straightZ(L, b + 1, j)) {
+                    b++;
+                }
+                double along = u - U(a) - hw;
+                int run = (int) Math.round(U(b + 1) - U(a)) - CityShape.STREET;
                 if (consider(h, Math.abs(v - V(j)))) {
                     markCandidate = true;
-                    markAlong = u - U(bi) - hw;
-                    markRun = shape.colRun(bi);
+                    markAlong = along;
+                    markRun = run;
                 }
-                crossCandidate |= crosswalk(v - V(j), u - U(bi) - hw, shape.colRun(bi));
-                StreetLights.lampCandidate(h, seed, v - V(j), u - U(bi) - hw, shape.colRun(bi), 1, bi, j);
+                crossCandidate |= crosswalk(v - V(j), along, run);
+                StreetLights.lampCandidate(h, seed, v - V(j), along, run, 1, a, j);
             }
         }
         h.mark = h.count == 1 && markCandidate && dash((int) Math.floor(markAlong), markRun);
@@ -642,6 +666,19 @@ public final class City {
         if (!h.road && L.isCity(bi, bj)) {
             h.lot = true;
         }
+    }
+
+    /**
+     * Whether node (i, j) joins segments (i, j - 1) and (i, j) of north-south line i as one straight street: the east-west
+     * streets on both sides of it are cut (or not there), so it is no crossing.
+     */
+    static boolean straightX(Layout L, int i, int j) {
+        return L.xDrawn(i, j - 1) && L.xDrawn(i, j) && !L.zDrawn(i - 1, j) && !L.zDrawn(i, j);
+    }
+
+    /** Whether node (i, j) joins segments (i - 1, j) and (i, j) of east-west line j as one straight street. */
+    static boolean straightZ(Layout L, int i, int j) {
+        return L.zDrawn(i - 1, j) && L.zDrawn(i, j) && !L.xDrawn(i, j - 1) && !L.xDrawn(i, j);
     }
 
     /**
@@ -738,10 +775,13 @@ public final class City {
 
     // ------------------------------------------------------------------ lots
 
-    /** Lots of a city block (cached). */
+    /**
+     * Lots of a city block (cached): a block fused with another holds the lots of both in its anchor (the west or north
+     * one, {@link CityShape#isAnchor}); the other block has none.
+     */
     public List<Lot> lots(int bi, int bj) {
         Layout L = layout();
-        if (!L.isCity(bi, bj)) {
+        if (!shape.isAnchor(bi, bj)) {
             return List.of();
         }
         int k = (bi + L.n) + (bj + L.n) * L.w;
@@ -754,9 +794,12 @@ public final class City {
         return lots;
     }
 
-    /** The lot containing column (x, z) of block (bi, bj), or null (a yard between lots). */
+    /** The lot containing column (x, z) of block (bi, bj) (or of the anchor it is fused with), or null. */
     public Lot lotAt(int bi, int bj, int x, int z) {
-        for (Lot lot : lots(bi, bj)) {
+        int p = shape.partner(bi, bj);
+        int ai = p == CityShape.WEST ? bi - 1 : bi;
+        int aj = p == CityShape.NORTH ? bj - 1 : bj;
+        for (Lot lot : lots(ai, aj)) {
             if (lot.contains(x, z)) {
                 return lot;
             }

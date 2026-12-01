@@ -238,6 +238,82 @@ class WorldPlanTest {
         return best;
     }
 
+    /**
+     * The streets cut between two fused blocks: their strip is lot ground of the fused block (never street, never a yard
+     * without a lot), the outline is never cut, and the street nodes keep 2 or more streets. Writes `cut_streets.png`,
+     * the plan around a crossing whose two cut segments leave a straight street (to decide how it is drawn).
+     */
+    @Test
+    void cutStreetsAreGroundOfTheFusedBlock() throws java.io.IOException {
+        City.Hit hit = new City.Hit();
+        int cuts = 0;
+        int columns = 0;
+        int straight = 0;
+        int[] render = null;
+        WorldPlan rendered = null;
+        double hw = Params.STREET_HW;
+        for (TestTerrain.Kind kind : new TestTerrain.Kind[]{TestTerrain.Kind.FLAT, TestTerrain.Kind.HILLS}) {
+            WorldPlan p = plan(SEEDS[0], kind);
+            for (City c : allCities(p)) {
+                CityShape s = c.shape;
+                for (int j = s.jMin(); j <= s.jMax(); j++) {
+                    for (int i = s.iMin(); i <= s.iMax() + 1; i++) {
+                        boolean x = s.xCut(i, j);
+                        boolean z = i <= s.iMax() && s.zCut(i, j);
+                        if (!x && !z) {
+                            continue;
+                        }
+                        cuts += (x ? 1 : 0) + (z ? 1 : 0);
+                        // the strip of an x cut: line i, between the crossings of row j (and the same for a z cut)
+                        int a0 = (int) Math.ceil((x ? c.U(i) : c.V(j)) - hw);
+                        int a1 = (int) Math.floor((x ? c.U(i) : c.V(j)) + hw);
+                        int b0 = (int) Math.ceil((x ? c.V(j) : c.U(i)) + hw);
+                        int b1 = (int) Math.floor((x ? c.V(j + 1) : c.U(i + 1)) - hw) - 1;
+                        for (int along = b0; along <= b1; along += 3) {
+                            for (int across = a0; across <= a1; across += 2) {
+                                int cx = x ? across : along;
+                                int cz = x ? along : across;
+                                c.query(cx + 0.5, cz + 0.5, hit);
+                                assertTrue(hit.lot && !hit.road, c + " cut strip at " + cx + "," + cz + " (line " + i + ", row/column "
+                                        + j + ", " + (x ? "x" : "z") + " cut; road " + hit.road + " lot " + hit.lot + " count "
+                                        + hit.count + " block " + hit.bi + "," + hit.bj + ")");
+                                assertTrue(c.lotAt(hit.bi, hit.bj, cx, cz) != null, c + " yard in the cut strip at " + cx + "," + cz);
+                                columns++;
+                            }
+                        }
+                    }
+                }
+                // the outline is never cut; the nodes whose two cut segments leave a straight street
+                for (int j = s.jMin(); j <= s.jMax() + 1; j++) {
+                    for (int i = s.iMin(); i <= s.iMax() + 1; i++) {
+                        boolean n = c.xSegment(i, j - 1);
+                        boolean so = c.xSegment(i, j);
+                        boolean w = c.zSegment(i - 1, j);
+                        boolean e = c.zSegment(i, j);
+                        int deg = (n ? 1 : 0) + (so ? 1 : 0) + (w ? 1 : 0) + (e ? 1 : 0);
+                        assertTrue(deg == 0 || deg >= 2, c + " dead end at " + i + "," + j);
+                        if (deg == 2 && (n && so || w && e)) {
+                            straight++;
+                            if (render == null) {
+                                int ncx = (int) Math.floor(c.U(i)) >> 4;
+                                int ncz = (int) Math.floor(c.V(j)) >> 4;
+                                render = new int[]{ncx - 8, ncz - 8, ncx + 8, ncz + 8};
+                                rendered = p;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        System.out.printf("[WorldPlanTest] cut streets: %d cut segments, %d strip columns checked, %d crossings left a"
+                + " straight street%n", cuts, columns, straight);
+        assertTrue(cuts > 20, "cut segments: " + cuts);
+        if (render != null) {
+            PlanRender.write(PlanRender.detail(rendered, render[0], render[1], render[2], render[3]),
+                    new File(renderDir(), "cut_streets.png"));
+        }
+    }
+
     @Test
     void theEdgeOfACityIsItsBorderStreets() {
         WorldPlan p = plan(SEEDS[0], TestTerrain.Kind.FLAT);
@@ -512,14 +588,26 @@ class WorldPlanTest {
             if (++cities > 20) {
                 break;
             }
-            // the places of the lights: on both sides of every segment, (run - 20) / 24 + 1 a side (7 on 180, 5 on 120)
+            // the places of the lights: on both sides of every street from crossing to crossing (through the crossings
+            // its cut side streets left straight), (run - 20) / 24 + 1 a side (7 on 180, 5 on 120)
+            City.Layout lay = c.layout();
             for (int j = c.shape.jMin(); j <= c.shape.jMax() + 1; j++) {
                 for (int i = c.shape.iMin(); i <= c.shape.iMax() + 1; i++) {
-                    if (j <= c.shape.jMax() && c.xSegment(i, j)) {
-                        slots += 2 * ((c.shape.rowRun(j) - 20) / StreetLights.LAMP_EVERY + 1);
+                    if (j <= c.shape.jMax() && c.xSegment(i, j) && !City.straightX(lay, i, j)) {
+                        int e = j;
+                        while (City.straightX(lay, i, e + 1)) {
+                            e++;
+                        }
+                        int run = (int) Math.round(c.V(e + 1) - c.V(j)) - CityShape.STREET;
+                        slots += 2 * ((run - 20) / StreetLights.LAMP_EVERY + 1);
                     }
-                    if (i <= c.shape.iMax() && c.zSegment(i, j)) {
-                        slots += 2 * ((c.shape.colRun(i) - 20) / StreetLights.LAMP_EVERY + 1);
+                    if (i <= c.shape.iMax() && c.zSegment(i, j) && !City.straightZ(lay, i, j)) {
+                        int e = i;
+                        while (City.straightZ(lay, e + 1, j)) {
+                            e++;
+                        }
+                        int run = (int) Math.round(c.U(e + 1) - c.U(i)) - CityShape.STREET;
+                        slots += 2 * ((run - 20) / StreetLights.LAMP_EVERY + 1);
                     }
                 }
             }
@@ -755,7 +843,13 @@ class WorldPlanTest {
                         if (deg == 2) {
                             boolean straight = c.xSegment(i, j) && c.xSegment(i, j - 1)
                                     || c.zSegment(i, j) && c.zSegment(i - 1, j);
-                            assertFalse(straight, "degree-2 nodes are corners");
+                            // a corner of the outline, or a crossing whose cut segments leave a straight street
+                            boolean cut = c.shape.xCut(i, j) || c.shape.xCut(i, j - 1) || c.shape.zCut(i, j)
+                                    || c.shape.zCut(i - 1, j);
+                            assertTrue(!straight || cut, c + " a straight degree-2 node with no cut at " + i + "," + j);
+                            if (straight) {
+                                continue;
+                            }
                             assertTrue(c.cornerAt(i, j) != 0, "corner arc at " + i + "," + j);
                         }
                     }
@@ -768,8 +862,10 @@ class WorldPlanTest {
                                 for (int x = lot.x0; x <= lot.x1; x++) {
                                     c.query(x + 0.5, z + 0.5, hit);
                                     assertTrue(hit.lot && !hit.road, c + " lot column " + x + "," + z + " is not buildable: road=" + hit.road + " lot=" + hit.lot + " lotrect " + lot.x0 + "," + lot.z0 + ".." + lot.x1 + "," + lot.z1 + " " + lot.type + " block " + i + "," + j + " U=" + c.U(i) + " V=" + c.V(j));
-                                    assertEquals(i, hit.bi);
-                                    assertEquals(j, hit.bj);
+                                    // the column is in the block, or in the block fused with it (lots of a fused pair are its anchor's)
+                                    int part = c.shape.partner(hit.bi, hit.bj);
+                                    assertEquals(i, part == CityShape.WEST ? hit.bi - 1 : hit.bi, c + " lot column " + x + "," + z);
+                                    assertEquals(j, part == CityShape.NORTH ? hit.bj - 1 : hit.bj, c + " lot column " + x + "," + z);
                                 }
                             }
                         }
@@ -793,6 +889,7 @@ class WorldPlanTest {
         WorldPlan p = plan(SEEDS[0], TestTerrain.Kind.FLAT);
         City.Hit hit = new City.Hit();
         int checked = 0;
+        int straightNodes = 0;
         for (City c : allCities(p)) {
             int n = c.gridHalf();
             for (int i = -n; i <= n + 1; i++) {
@@ -810,7 +907,10 @@ class WorldPlanTest {
                         }
                     }
                     assertEquals(33, width, c + " line " + i + " row " + j);
-                    // zebra crossing: 3 rows starting 2 rows from the crossing, 14 white stripes across the 27 lanes
+                    // zebra crossing: 3 rows starting 2 rows from the crossing, 14 white stripes across the 27 lanes; none
+                    // where the crossing was left straight by cut side streets
+                    boolean crossing = !City.straightX(c.layout(), i, j);
+                    straightNodes += crossing ? 0 : 1;
                     for (int t = 0; t <= 6; t++) {
                         int zt = (int) Math.round(c.V(j) - 0.5) + (int) Params.STREET_HW + 1 + t;
                         int stripes = 0;
@@ -821,13 +921,14 @@ class WorldPlanTest {
                             }
                         }
                         boolean row = t >= City.CROSSWALK_GAP && t < City.CROSSWALK_GAP + City.CROSSWALK_DEPTH;
-                        assertEquals(row ? 14 : 0, stripes, c + " crosswalk row " + t + " line " + i + " row " + j);
+                        assertEquals(row && crossing ? 14 : 0, stripes, c + " crosswalk row " + t + " line " + i + " row " + j);
                     }
                     checked++;
                 }
             }
         }
         assertTrue(checked > 20, "checked " + checked);
+        assertTrue(straightNodes > 0, "no segment starting at a crossing left straight");
     }
 
     @Test
