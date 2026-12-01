@@ -747,9 +747,9 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   - the cell: `cellSize` 736 by default and at least 734 → 1876, both (the smallest that holds two cities of up to
     1400 × 1400; the user chose it over 2000). The largest area of influence `City.LARGEST_INFLUENCE` is worked out by
     enumeration of the widest boxes a shape can have (6 × 7 full blocks, 656 × 553 from the center: ~904, margin 906);
-    the plan of 30 Nov had 903.3, a half diagonal of the box, which gives the same cell. Measured on the synthetic
-    terrains: 0.199 cities per km² (~1.29 before), ~1.3 city blocks per km² (~5.2), highways between neighbours ~1280
-    to ~2270 long (median ~1520; ~277 to ~397 before);
+    the plan of 30 Nov had 903.3, a half diagonal of the box, which gives the same cell. Measured on the flat synthetic
+    terrain with the code of the commit: 0.199 cities per km² (~1.29 before), ~1.3 city blocks per km² (~5.2), highways
+    between neighbours ~1230 to ~2200 long (10th to 90th percentile, median ~1410; ~277 to ~397 before);
   - the site check: the center and 8 points on a circle of 0.7 × 230 (more than 4 in water: no city) → the middle of
     each block of the shape (more than half in water: no city), the level the median of the dry ones (the user's
     choice over the circle scaled to the box, whose points fall outside an L);
@@ -769,6 +769,6 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
     734 → 656, ~904, 1876), the edge of a city and the village margin from block (0, 0) instead of the city center,
     which an L can leave outside, the street lights as a share of their places (115 to 137 per city → 80 to 95% of
     the places), the highway test's brute force skipping the highways whose box is farther than the distance asked
-    (the same points: 28 min → 1.5 min). `FingerprintTest` encodes every run of the shape; all its values but
+    (the same points: 28 min → 12 s). `FingerprintTest` encodes every run of the shape; all its values but
     `structures` and `weathering` changed.
 

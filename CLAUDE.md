@@ -62,8 +62,8 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   `cityChance` (0.7) draws it and its shape fits there (`City.trySite`: the terrain sampled at the middle of each block;
   more than half in water and the cell has no city, else its level is the median height of the dry samples, at least
   sea level + 2, and not above `maxCityLevel`, 150); no position jitter. Water is filled and hills are cut to the
-  city's level. Neighbouring centers are `cellSize` apart; the highways between neighbours are ~1280 to ~2270 long
-  (10th to 90th percentile on the synthetic terrains, median ~1520). A city reaches up to 656 from its center along x or
+  city's level. Neighbouring centers are `cellSize` apart; the highways between neighbours are ~1230 to ~2200 long
+  (10th to 90th percentile on the flat synthetic terrain, median ~1410). A city reaches up to 656 from its center along x or
   z (`City.radius`, the outer edges of its border streets: steps adding up to S reach ceil(S / 2) + 17 on one side,
   floor(S / 2) + 16 on the other); its area of influence (`City.influence`, `City.influence(halfX, halfZ)`) is the
   half diagonal of that box + 10 (`INFLUENCE_SLACK`) + a slope of 32 + 4. The largest of any city

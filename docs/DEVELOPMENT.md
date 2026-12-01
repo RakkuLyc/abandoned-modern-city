@@ -51,7 +51,7 @@ the fields) were removed on 7 Nov 2026; the grid went from 4 × 4 blocks of 186 
 10 Nov 2026 streets and highways became 33 wide (cells of 640); on 11 Nov 2026 the cities moved to the middle of
 cells of 648 and got 4 entrances; on 12 Nov 2026 the city blocks became 180 × 120 (cells of 736, highways of ~277 to
 ~397 blocks), with gaps between the structures; on 1 Dec 2026 (branch `malha-livre`, stage 3) every city drew its
-shape of 4 to 12 blocks of 3 sizes (cells of 1876, highways of ~1280 to ~2270 blocks).
+shape of 4 to 12 blocks of 3 sizes (cells of 1876, highways of ~1230 to ~2200 blocks).
 
 - Each city stands at a single height: water is filled, hills are cut, and a 1:1 slope makes the transition.
 - Every city block has its 4 streets (the random removal of street segments, which was switched off, was taken out
