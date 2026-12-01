@@ -64,11 +64,13 @@ public final class Wreck {
     }
 
     /**
-     * Normalized distance of (k, across) from the site's middle, 1 at the edge. The edge is irregular but smooth
-     * around the middle (a sum of waves of the angle), so the shape never leaves an island of road inside it.
+     * Normalized distance of (along, across) from the site's middle, 1 at the edge. The edge is irregular but smooth
+     * around the middle (a sum of waves of the angle). {@code along} is the exact position of the column along the
+     * highway: rounded to a point of it, the edge of a hole on a diagonal highway was jagged and could leave a column
+     * of road closed in by the hole.
      */
-    static double shape(Site s, int k, double across) {
-        double dk = (k - s.k()) / s.halfLen();
+    static double shape(Site s, double along, double across) {
+        double dk = (along - s.k()) / s.halfLen();
         double dd = (across - s.across()) / s.halfWid();
         double theta = Math.atan2(dd, dk);
         double p1 = Hash.unit(Hash.next(s.seed(), 1)) * 2 * Math.PI;
@@ -77,10 +79,10 @@ public final class Wreck {
         return Math.sqrt(dk * dk + dd * dd) / rag;
     }
 
-    /** Whether (k, across) of a bridge is in one of its holes. */
-    public static boolean inHole(Site[] holes, int k, double across) {
+    /** Whether the column at {@code along} (exact position along the highway) and {@code across} is in a hole. */
+    public static boolean inHole(Site[] holes, double along, double across) {
         for (Site s : holes) {
-            if (Math.abs(k - s.k()) <= s.halfLen() + 1 && shape(s, k, across) <= 1) {
+            if (Math.abs(along - s.k()) <= s.halfLen() + 1 && shape(s, along, across) <= 1) {
                 return true;
             }
         }

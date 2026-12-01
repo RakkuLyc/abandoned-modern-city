@@ -235,6 +235,50 @@ public final class CityShape {
                 Arrays.copyOfRange(rowRunAt, zMin, zMax + 1), f);
     }
 
+    /** A full rectangle of blocks with these runs (blocks 0..cols - 1, 0..rows - 1), no street cut. */
+    static CityShape box(int[] colRun, int[] rowRun) {
+        boolean[][] all = new boolean[colRun.length][rowRun.length];
+        int[][] none = new int[colRun.length][rowRun.length];
+        for (int c = 0; c < colRun.length; c++) {
+            Arrays.fill(all[c], true);
+            Arrays.fill(none[c], NONE);
+        }
+        return of(0, 0, colRun, rowRun, all, none);
+    }
+
+    /**
+     * The runs of {@code k} columns (or rows) of full side {@code full}, each at one of the {@link #SIZE_LEVELS}, whose
+     * side (streets included) is the longest within {@link #MAX_EXTENT}; null when even the smallest do not fit.
+     */
+    static int[] widestRuns(int k, int full) {
+        if (STREET + k * (full * SIZE_LEVELS[0] / 100 + STREET) > MAX_EXTENT) {
+            return null;
+        }
+        int[] best = null;
+        int bestSide = -1;
+        int[] pick = new int[k];
+        while (true) {
+            int side = STREET;
+            for (int p : pick) {
+                side += full * SIZE_LEVELS[p] / 100 + STREET;
+            }
+            if (side <= MAX_EXTENT && side > bestSide) {
+                bestSide = side;
+                best = new int[k];
+                for (int i = 0; i < k; i++) {
+                    best[i] = full * SIZE_LEVELS[pick[i]] / 100;
+                }
+            }
+            int a = 0;
+            while (a < k && ++pick[a] == SIZE_LEVELS.length) {
+                pick[a++] = 0;
+            }
+            if (a == k) {
+                return best;
+            }
+        }
+    }
+
     /** The number of blocks drawn for the seed (the shape has it unless its blocks stop fitting). */
     static int count(long seed) {
         int u = Hash.range(Hash.of(seed, COUNT_SALT, 0), 0, 99);

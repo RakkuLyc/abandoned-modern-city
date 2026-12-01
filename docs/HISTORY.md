@@ -741,3 +741,34 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   `distanceOutside` measures to the nearest block with its streets (the same value for the 2 × 2); the site check
   (`trySite`) samples the same 9 points, with the radius of the shape. `FingerprintTest` changed in 2 lines (the steps
   of the first column and row instead of `SX`/`SZ`) and none of its 11 values.
+- **Cities of 4 to 12 blocks in a shape of their own** (1 Dec 2026, stage 3 of the branch `malha-livre`; the world
+  changes). `City.shapeOf` returns `CityShape.draw` instead of the fixed 2 × 2 (which stays only in the tests). What it
+  replaced, with the user's choices of that day:
+  - the cell: `cellSize` 736 by default and at least 734 → 1876, both (the smallest that holds two cities of up to
+    1400 × 1400; the user chose it over 2000). The largest area of influence `City.LARGEST_INFLUENCE` is worked out by
+    enumeration of the widest boxes a shape can have (6 × 7 full blocks, 656 × 553 from the center: ~904, margin 906);
+    the plan of 30 Nov had 903.3, a half diagonal of the box, which gives the same cell. Measured on the synthetic
+    terrains: 0.199 cities per km² (~1.29 before), ~1.3 city blocks per km² (~5.2), highways between neighbours ~1280
+    to ~2270 long (median ~1520; ~277 to ~397 before);
+  - the site check: the center and 8 points on a circle of 0.7 × 230 (more than 4 in water: no city) → the middle of
+    each block of the shape (more than half in water: no city), the level the median of the dry ones (the user's
+    choice over the circle scaled to the box, whose points fall outside an L);
+  - the highway exits: one per side drawn among the corners and the middle crossing → only those whose way out
+    (37 + 48 blocks) keeps 19.5 from the city, the outermost of each side (brought from stage 5 at the user's choice:
+    with the old rule the flat terrains kept 76% of their links, 85% asked; with it 91 to 98%);
+  - the bridge holes: their outline on the point of the highway each column projects to, rounded → on the exact
+    position (with the longer highways it left a column of road closed in by a hole: 6 in 2,982 holes of the test
+    worlds, 0 after; finding 83);
+  - the floating vegetation: a group reaching past the 3 × 3 chunks a chunk may read always stood → not where the
+    plan clears the column past the edge (a street or highway on the ground, a lot): a crown left 49 above a street
+    of a city cut from a hill stayed (finding 84). The search moved to `core/LooseGroups` (unit tested); the audit
+    keeps reading past its area as support. The audit's `vegetation_floating` no longer counts a group more than 7
+    above the ceiling of a tunnel (the jungle vines of the hills over the longer tunnels, Minecraft's own; finding 85;
+    the user's choice);
+  - the tests that assumed 2 × 2 rewritten as the specification of the new shape: the reach of the cities (230, 332,
+    734 → 656, ~904, 1876), the edge of a city and the village margin from block (0, 0) instead of the city center,
+    which an L can leave outside, the street lights as a share of their places (115 to 137 per city → 80 to 95% of
+    the places), the highway test's brute force skipping the highways whose box is farther than the distance asked
+    (the same points: 28 min → 1.5 min). `FingerprintTest` encodes every run of the shape; all its values but
+    `structures` and `weathering` changed.
+

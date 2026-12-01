@@ -58,6 +58,8 @@ neoForge {
 dependencies {
     // Unit tests cover the pure planner (package core): no game bootstrap needed.
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+    // the collections of core/LooseGroups (the game brings them at run time)
+    testImplementation 'it.unimi.dsi:fastutil:8.5.12'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.3'
 }
 

@@ -194,7 +194,7 @@ public final class WorldAudit {
             }
         }
         r.stat("vegetation_checked", seeds.size());
-        Floating.find(seeds, world, new Floating.Planned(plan), cx0 * 16, cz0 * 16, cx1 * 16 + 15, cz1 * 16 + 15,
+        Floating.find(seeds, world, new Floating.Planned(plan), false, cx0 * 16, cz0 * 16, cx1 * 16 + 15, cz1 * 16 + 15,
                 minY, maxY, new Long2ByteOpenHashMap(), g -> {
                     if (!Floating.nearModColumns(plan, world, g, cx0 * 16, cz0 * 16, cx1 * 16 + 15, cz1 * 16 + 15, minY,
                             maxY)) {

@@ -18,12 +18,12 @@ package com.abandonedmoderncity.core;
 public record Params(int cellSize, double cityChance, int maxCityLevel, int highwayMaxLength, boolean highways) {
 
     /**
-     * Smallest {@link #cellSize}: two margins and 64 blocks between the areas of two neighbouring cities (734). Declared
-     * before {@link #DEFAULT}, whose constructor checks it.
+     * Smallest {@link #cellSize}: two margins and 64 blocks between the areas of two neighbouring cities (1876), the
+     * default too. Declared before {@link #DEFAULT}, whose constructor checks it.
      */
     public static final int MIN_CELL_SIZE = 2 * margin() + 64;
 
-    public static final Params DEFAULT = new Params(736, 0.7, 150, 4000, true);
+    public static final Params DEFAULT = new Params(MIN_CELL_SIZE, 0.7, 150, 4000, true);
 
     // ------------------------------------------------------------------ city grid
 
@@ -82,6 +82,10 @@ public record Params(int cellSize, double cityChance, int maxCityLevel, int high
     public static final double HIGHWAY_SEPARATION = 2 * HIGHWAY_HW + 6;
     /** Highways keep this distance (beyond the street edge) from cities they do not serve. */
     public static final double FOREIGN_CITY_CLEARANCE = 24;
+    /** Past their junction, highways keep this distance (beyond the street edge) from the cities they serve. */
+    public static final double OWN_CITY_CLEARANCE = 3;
+    /** The junction of a highway with the street it leaves from, from the crossing: free of the city clearance (37). */
+    public static final int JUNCTION = (int) Math.ceil(STREET_HW + HIGHWAY_HW + 4);
     /** Longest straight-line distance between two linked cities. */
     public static final double MAX_LINK = 3600;
     /** Pillars under bridges every PILLAR_EVERY blocks; tunnel lights every LIGHT_EVERY blocks. */
@@ -98,14 +102,14 @@ public record Params(int cellSize, double cityChance, int maxCityLevel, int high
     }
 
     /**
-     * The largest area of influence of any city ({@link City#influence(double, double)}: ~332, the corner of a city of
-     * 230 x 170 from its center, then a slack and the slopes).
+     * The largest area of influence of any city ({@link City#influence(double, double)}: ~904, the corner of a city of
+     * 656 x 553 from its center, then a slack and the slopes).
      */
     public static double influence() {
         return City.LARGEST_INFLUENCE;
     }
 
-    /** City centers are kept this far from the cell edges, so the cities of two cells never overlap (335). */
+    /** City centers are kept this far from the cell edges, so the cities of two cells never overlap (906). */
     public static int margin() {
         return (int) Math.ceil(influence()) + 2;
     }

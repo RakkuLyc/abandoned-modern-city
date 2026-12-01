@@ -78,24 +78,27 @@ import org.junit.jupiter.api.Test;
  * 250 cells, ChestDraw.AREA, ±30%, at least one a floor) instead of the height class (only the drawn chests and the
  * spawners that guard them moved: every other cell of the 10 buildings the same, with the code before and after);
  * lots when every house got exactly 1 zombie spawner instead of 1 to 3 (SpawnerDraw.HOUSE; with zombieSpawners =
- * false lots stays d0d94732... before and after). Change them
+ * false lots stays d0d94732... before and after); every part but structures and weathering when every city drew its
+ * shape (4 to 12 blocks, CityShape.draw, the default cell 1876; branch malha-livre, stage 3), with the highway exits
+ * only where the way out is clear and the outermost of a side, and the bridge holes drawn on the exact position along
+ * the highway (chunks alone moved with that). Change them
  * only in a commit that is meant to change the world, and say so in it.
  */
 class FingerprintTest {
     private static final Map<String, String> EXPECTED = new LinkedHashMap<>();
 
     static {
-        EXPECTED.put("layout", "c4417e1e12f2787abf59d378abd12359eb174f95d6f9ebe936d8d34bc7790e8c");
-        EXPECTED.put("highways", "480e692cad232384cc5a0d486154e33b13a8ebc6d381e0dfbffa8cd18434ddf9");
-        EXPECTED.put("village", "6d77e372e3111d53b3995b84b46308716b65b8107b051b8f4411eca72a61f71c");
-        EXPECTED.put("chunks", "78a5d87786413d16206aad039147b442b914166b72cc5578ed3254662a03d875");
-        EXPECTED.put("lots", "8e5375f6ef86d577f8068c09d8eca622dd96fade0800061c57211d613f443696");
-        EXPECTED.put("roads", "bcf16888eff09ec35d77b4c97d496a5d006061d045c8e02abd16c5a56418aef6");
-        EXPECTED.put("lamps", "85591f5e99c109803aa1dfb294e112106e69005b6f9706d41bb2abb565addb23");
-        EXPECTED.put("crowns", "4a5615a2e28181f6844deeb7e60c98e1c16a8ccd0d63d069395ab5aca3e77b8a");
+        EXPECTED.put("layout", "39895066211fc8420719559f89d043ac6f37be8ad3ac416f93b9511f25abf579");
+        EXPECTED.put("highways", "09ffa0bd5acb9f364ebfdd3513ca204a94769b8928834ed1dd2195daf1cd4de4");
+        EXPECTED.put("village", "f387b2ef57c033d1a962f9ea1304dda52e6cb2a26320991915948745ee54a96b");
+        EXPECTED.put("chunks", "4c3a0f0388a39679b26b62c71c910335ffdcf9f9c01b9b9fd6bdb74e49e1e246");
+        EXPECTED.put("lots", "9fa48bcdcb055ceb3c12f6ee6ae70541b6cf40aefb11cebec5f50a4d515e86ff");
+        EXPECTED.put("roads", "f32615cdaefb734699773a833ac3c9d6242939d620eb6b8dc0287ec875b4932a");
+        EXPECTED.put("lamps", "96151b9333d187930fb972db9a0b22d8e9782e29bff4e12fa80447f2f7118e60");
+        EXPECTED.put("crowns", "bdd799d6ecf0e03ee8576c1c7199f64d8edece3d3a303b4d0f7276a14e6756cf");
         EXPECTED.put("structures", "1816841460dcce963d7f2d2a7ce550c3b04bc94cd1f95c6ba955c3742996026a");
         EXPECTED.put("weathering", "f63f167de64de34e2a9b6d570ed53e887a97c24bd40d13a56d9532694e85b0ce");
-        EXPECTED.put("benches", "e8ee1c72349ec4768b6c4880b5810913a01abed52a0c8790553a5f97fb15e7e8");
+        EXPECTED.put("benches", "ca40fc1496f043c3b42faa659be05a23c94fb1290c5dbb1aac633549b3c99c70");
     }
 
     private final Map<String, Digest> digests = new LinkedHashMap<>();
@@ -183,9 +186,17 @@ class FingerprintTest {
         d.i(c.level);
         d.d(c.influence);
         d.b(c.longX);
-        // the steps of the first column and row (every column and row of a city is the same for now)
-        d.i(c.shape.colRun(c.shape.iMin()) + CityShape.STREET);
-        d.i(c.shape.rowRun(c.shape.jMin()) + CityShape.STREET);
+        // the box of the shape and the free ground of each column and row (the blocks are below)
+        d.i(c.shape.iMin());
+        d.i(c.shape.iMax());
+        d.i(c.shape.jMin());
+        d.i(c.shape.jMax());
+        for (int i = c.shape.iMin(); i <= c.shape.iMax(); i++) {
+            d.i(c.shape.colRun(i));
+        }
+        for (int j = c.shape.jMin(); j <= c.shape.jMax(); j++) {
+            d.i(c.shape.rowRun(j));
+        }
         d.i(c.yardCode());
         for (City.Exit e : c.exits()) {
             exit(d, e);

@@ -172,8 +172,9 @@ final class ChunkBuilder {
 
     /**
      * Removes the groups of natural vegetation reached from {@code seeds} that touch nothing holding them, inside the
-     * 3 x 3 chunks this chunk may write ({@link Floating#find}; a group reaching the edge counts as standing, and the
-     * chunk built next to it looks again). Nothing the plan places is removed.
+     * 3 x 3 chunks this chunk may write ({@link Floating#find}; a group reaching past their edge counts as standing
+     * unless the plan clears the column there, above a street on the ground or a lot: a crown leaning over the city
+     * the next chunk cuts does not stand on it). Nothing the plan places is removed.
      */
     private static boolean removeFloating(WorldPlan plan, WorldGenRegion region, ChunkPos c, LongArrayList seeds) {
         if (seeds.isEmpty()) {
@@ -184,7 +185,7 @@ final class ChunkBuilder {
         int minY = center.getMinBuildHeight();
         int maxY = center.getMaxBuildHeight() - 1;
         long[] removed = {0};
-        Floating.find(seeds, (x, y, z) -> region.getBlockState(p.set(x, y, z)), new Floating.Planned(plan),
+        Floating.find(seeds, (x, y, z) -> region.getBlockState(p.set(x, y, z)), new Floating.Planned(plan), true,
                 (c.x - 1) << 4, (c.z - 1) << 4, ((c.x + 1) << 4) + 15, ((c.z + 1) << 4) + 15, minY, maxY,
                 new Long2ByteOpenHashMap(), g -> {
                     for (int k = 0; k < g.size(); k++) {

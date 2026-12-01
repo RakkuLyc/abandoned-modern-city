@@ -33,6 +33,11 @@ class WorldPlanTest {
         return new WorldPlan(seed, Params.DEFAULT, new TestTerrain(seed, kind));
     }
 
+    /** The middle of block (0, 0), which every city has (its shape grows from it). */
+    static double[] firstBlockCenter(City c) {
+        return new double[]{Math.floor((c.U(0) + c.U(1)) / 2) + 0.5, Math.floor((c.V(0) + c.V(1)) / 2) + 0.5};
+    }
+
     static List<City> allCities(WorldPlan p) {
         List<City> out = new ArrayList<>();
         for (int cj = -CELLS; cj <= CELLS; cj++) {
@@ -148,13 +153,14 @@ class WorldPlanTest {
             if (++cities > 30) {
                 break;
             }
-            // the center is a street crossing or a lot
-            assertTrue(c.within(c.cx + 0.5, c.cz + 0.5, City.VILLAGE_MARGIN, hit), c + " center");
-            // walking out from the center in x: inside, then within the margin, then out; the limit is the margin
+            // the middle of block (0, 0) is a lot
+            double[] o = firstBlockCenter(c);
+            assertTrue(c.within(o[0], o[1], City.VILLAGE_MARGIN, hit) && hit.lot, c + " block (0, 0)");
+            // walking out from it in x: inside, then within the margin, then out; the limit is the margin
             double inside = Double.NaN;
             double out = Double.NaN;
-            for (int dx = 0; dx < 700; dx++) {
-                boolean in = c.within(c.cx + dx + 0.5, c.cz + 0.5, City.VILLAGE_MARGIN, hit);
+            for (int dx = 0; dx < 1500; dx++) {
+                boolean in = c.within(o[0] + dx, o[1], City.VILLAGE_MARGIN, hit);
                 boolean city = hit.road || hit.lot;
                 if (city) {
                     inside = dx;
@@ -166,38 +172,70 @@ class WorldPlanTest {
             }
             assertFalse(Double.isNaN(out), c + " never out");
             assertEquals(City.VILLAGE_MARGIN, out - inside - 1, 1.0, c + " margin beyond the last street column");
-            assertFalse(c.within(c.cx + 700.5, c.cz + 0.5, City.VILLAGE_MARGIN, hit), c + " far away");
+            assertFalse(c.within(c.cx + c.influence + 0.5, c.cz + 0.5, City.VILLAGE_MARGIN, hit), c + " far away");
         }
     }
 
     /**
-     * The reach of the cities: every city is 2 x 2 full blocks (459 x 339 with the streets), 230 from its center along
-     * its long side and 170 along the short one, an area of influence of ~332 and a smallest cell of 734.
+     * The reach of the cities: the largest area of influence is that of the widest box a city can have (by enumeration:
+     * c columns and r rows with c + r at most 13, each column and row at 70, 85 or 100%, each side within 1400; a side
+     * of steps adding up to S reaches ceil(S / 2) + 17 from the center), the smallest cell 1876, the default; every city
+     * within it, its radius the farthest edge of its border streets.
      */
     @Test
     void theReachOfTheCitiesAndTheSmallestCell() {
-        double influence = Math.hypot(230, 170) + Params.INFLUENCE_SLACK + Params.CITY_SKIRT + 4;
-        assertEquals(influence, Params.influence());
-        assertEquals(335, Params.margin());
-        assertEquals(734, Params.MIN_CELL_SIZE);
+        double largest = 0;
+        for (int[] full : new int[][]{{180, 120}, {120, 180}}) {
+            for (int c = 1; c <= 12; c++) {
+                for (int r = 1; c + r <= 13; r++) {
+                    int sx = widestSteps(c, full[0]);
+                    int sz = widestSteps(r, full[1]);
+                    if (sx > 0 && sz > 0) {
+                        double hx = Math.ceil(sx / 2.0) + 17;
+                        double hz = Math.ceil(sz / 2.0) + 17;
+                        largest = Math.max(largest, Math.hypot(Math.max(hx, hz), Math.min(hx, hz))
+                                + Params.INFLUENCE_SLACK + Params.CITY_SKIRT + 4);
+                    }
+                }
+            }
+        }
+        // 6 columns of 213 and 7 rows of 153 (S = 1278 and 1071): 656 and 553 from the center
+        assertEquals(Math.hypot(656, 553) + Params.INFLUENCE_SLACK + Params.CITY_SKIRT + 4, largest);
+        assertEquals(largest, Params.influence());
+        assertEquals(906, Params.margin());
+        assertEquals(1876, Params.MIN_CELL_SIZE);
+        assertEquals(1876, Params.DEFAULT.cellSize());
         int cities = 0;
+        double hw = Params.STREET_HW;
         for (TestTerrain.Kind kind : TestTerrain.Kind.values()) {
             for (City c : allCities(plan(SEEDS[0], kind))) {
                 cities++;
-                assertEquals(4, c.blockCount(), c.toString());
-                assertEquals(c.longX ? 459 : 339, c.shape.width(), c.toString());
-                assertEquals(c.longX ? 339 : 459, c.shape.depth(), c.toString());
-                assertEquals(230, c.radius, c.toString());
-                assertEquals(influence, c.influence, c.toString());
-                // the outer edges of the border streets: 229 and 230 from the center along the long side
-                double hw = Params.STREET_HW;
-                double[] longSide = c.longX ? new double[]{c.U(-1) - hw, c.U(1) + hw} : new double[]{c.V(-1) - hw, c.V(1) + hw};
-                int center = c.longX ? c.cx : c.cz;
-                assertEquals(center - 229, longSide[0], c.toString());
-                assertEquals(center + 230, longSide[1], c.toString());
+                assertTrue(c.influence <= Params.influence(), c.toString());
+                double west = c.cx - (c.U(c.shape.iMin()) - hw);
+                double east = c.U(c.shape.iMax() + 1) + hw - c.cx;
+                double north = c.cz - (c.V(c.shape.jMin()) - hw);
+                double south = c.V(c.shape.jMax() + 1) + hw - c.cz;
+                assertEquals((int) Math.ceil(Math.max(Math.max(west, east), Math.max(north, south))), c.radius, c.toString());
+                // the box of the lines centered on the city center: the west (north) edge at floor(S / 2) + 16, the east
+                // (south) one at ceil(S / 2) + 17, 1 or 2 farther
+                assertTrue(east - west >= 1 && east - west <= 2 && south - north >= 1 && south - north <= 2, c.toString());
             }
         }
         assertTrue(cities > 20, "cities: " + cities);
+    }
+
+    /** The longest sum of k steps (a street and 70, 85 or 100% of full) with the side within 1400; 0 when none fits. */
+    private static int widestSteps(int k, int full) {
+        int best = 0;
+        for (int a = 0; a <= k; a++) {
+            for (int b = 0; a + b <= k; b++) {
+                int s = a * (full * 70 / 100 + 33) + b * (full * 85 / 100 + 33) + (k - a - b) * (full + 33);
+                if (s + 33 <= 1400) {
+                    best = Math.max(best, s);
+                }
+            }
+        }
+        return best;
     }
 
     @Test
@@ -209,22 +247,40 @@ class WorldPlanTest {
             if (++cities > 30) {
                 break;
             }
-            assertEquals(0, c.distanceOutside(c.cx, c.cz), c + " center");
-            // in the 4 directions from the center: 0 up to the last column of the city, then 1 a block
+            double[] o = firstBlockCenter(c);
+            assertEquals(0, c.distanceOutside(o[0], o[1]), c + " block (0, 0)");
+            // in the 4 directions from block (0, 0): 0 up to where the city first ends, then the distance to the nearest
+            // column of the city (streets and lots, found by asking every column around)
             int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
             for (int[] d : dirs) {
                 int last = -1;
-                for (int k = 0; k < 400; k++) {
-                    c.query(c.cx + d[0] * k + 0.5, c.cz + d[1] * k + 0.5, hit);
-                    if (hit.inside()) {
-                        last = k;
+                for (int k = 0; k < 1500; k++) {
+                    c.query(o[0] + d[0] * k, o[1] + d[1] * k, hit);
+                    if (!hit.inside()) {
+                        break;
                     }
+                    last = k;
                 }
-                assertTrue(last > 100, c + " no city toward " + Arrays.toString(d));
+                assertTrue(last > 40, c + " no city toward " + Arrays.toString(d));
                 for (int k = last - 5; k <= last + 60; k++) {
-                    double want = Math.max(k - last, 0);
-                    assertEquals(want, c.distanceOutside(c.cx + d[0] * k + 0.5, c.cz + d[1] * k + 0.5), 1.0,
-                            c + " " + Arrays.toString(d) + " at " + k + " (last city column " + last + ")");
+                    double x = o[0] + d[0] * k;
+                    double z = o[1] + d[1] * k;
+                    double want = 0;
+                    if (k > last) {
+                        // the column at last is inside, k - last away: the nearest one is no farther
+                        int rad = k - last + 1;
+                        want = Double.POSITIVE_INFINITY;
+                        for (int dz = -rad; dz <= rad; dz++) {
+                            for (int dx = -rad; dx <= rad; dx++) {
+                                c.query(x + dx, z + dz, hit);
+                                if (hit.inside()) {
+                                    want = Math.min(want, Math.hypot(dx, dz));
+                                }
+                            }
+                        }
+                    }
+                    assertEquals(want, c.distanceOutside(x, z), 1.0,
+                            c + " " + Arrays.toString(d) + " at " + k + " (the city ends at " + last + ")");
                 }
             }
         }
@@ -243,6 +299,18 @@ class WorldPlanTest {
                 }
             }
             double pad = Params.HIGHWAY_HW + Params.HIGHWAY_SKIRT + reach;
+            // the box of each highway's points: a point farther than pad from it is farther than pad from the highway
+            Map<Highway, double[]> boxes = new java.util.IdentityHashMap<>();
+            for (Highway h : highways.keySet()) {
+                double[] b = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+                for (int k = 0; k <= h.length; k++) {
+                    b[0] = Math.min(b[0], h.x(k));
+                    b[1] = Math.min(b[1], h.z(k));
+                    b[2] = Math.max(b[2], h.x(k));
+                    b[3] = Math.max(b[3], h.z(k));
+                }
+                boxes.put(h, new double[]{b[0] - pad - 2, b[1] - pad - 2, b[2] + pad + 2, b[3] + pad + 2});
+            }
             int cell = Params.DEFAULT.cellSize();
             int near = 0;
             int far = 0;
@@ -256,7 +324,10 @@ class WorldPlanTest {
                     }
                     boolean wantHighway = false;
                     for (Highway h : highways.keySet()) {
-                        wantHighway |= highwayDistance(h, x, z, pr) <= pad;
+                        double[] b = boxes.get(h);
+                        if (!wantHighway && x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3]) {
+                            wantHighway = highwayDistance(h, x, z, pr) <= pad;
+                        }
                     }
                     boolean want = wantCity || wantHighway;
                     assertEquals(wantCity, p.nearCity(x, z, reach), kind + " city at " + x + ", " + z);
@@ -433,12 +504,24 @@ class WorldPlanTest {
         WorldPlan p = plan(SEEDS[0], TestTerrain.Kind.FLAT);
         int[] variants = new int[StreetLights.LAMP_VARIANTS];
         int poles = 0;
+        int slots = 0;
         int cities = 0;
         int[][] dirs = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
         City.Hit hit = new City.Hit();
         for (City c : allCities(p)) {
             if (++cities > 20) {
                 break;
+            }
+            // the places of the lights: on both sides of every segment, (run - 20) / 24 + 1 a side (7 on 180, 5 on 120)
+            for (int j = c.shape.jMin(); j <= c.shape.jMax() + 1; j++) {
+                for (int i = c.shape.iMin(); i <= c.shape.iMax() + 1; i++) {
+                    if (j <= c.shape.jMax() && c.xSegment(i, j)) {
+                        slots += 2 * ((c.shape.rowRun(j) - 20) / StreetLights.LAMP_EVERY + 1);
+                    }
+                    if (i <= c.shape.iMax() && c.zSegment(i, j)) {
+                        slots += 2 * ((c.shape.colRun(i) - 20) / StreetLights.LAMP_EVERY + 1);
+                    }
+                }
             }
             int r = c.radius + 40;
             Map<Long, int[]> parts = new HashMap<>();
@@ -501,9 +584,12 @@ class WorldPlanTest {
             }
         }
         double perCity = poles / 20.0;
-        System.out.printf("[WorldPlanTest] street lights: %.1f posts per city, variants %s%n", perCity, Arrays.toString(variants));
+        double share = (double) poles / slots;
+        System.out.printf("[WorldPlanTest] street lights: %.1f posts per city, %.1f%% of their places, variants %s%n",
+                perCity, 100 * share, Arrays.toString(variants));
         // 144 places per city, 10% gone; the 5 variants share the rest
-        assertTrue(perCity > 144 * 0.8 && perCity < 144 * 0.95, "posts per city " + perCity);
+        // 10% gone (LAMP_GONE)
+        assertTrue(share > 0.8 && share < 0.95, poles + " posts of " + slots + " places");
         for (int n : variants) {
             assertTrue(Math.abs(n - poles / 5.0) < poles * 0.06, "variants " + Arrays.toString(variants));
         }

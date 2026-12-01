@@ -13,7 +13,9 @@ ring around each city block, with per-city limits for pharmacies, workshops and 
 - modid `abandonedmoderncity` · package `com.abandonedmoderncity` · Java 21 · NeoForge 21.1.219 ·
   ModDevGradle 2.0.140
 - Build: `./gradlew build` → `build/libs/abandonedmoderncity-<mod_version>.jar` (the `mod_version` of
-  `gradle.properties`; also runs the unit tests, ~2 to 5 min); the jar
+  `gradle.properties`; also runs the unit tests, ~5 min); Gradle runs on Java 21 (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk`
+  where the system's default is newer: with Java 27 a change to `build.gradle` fails with "Unsupported class file major
+  version 71"); the jar
   only: `./gradlew build -x test`
 - Unit tests: `./gradlew test` (renders in `build/test-renders/`)
 - In-world test battery: `tools/selftest.sh [full|quick] [seed...]` (reports in `run/selftest/<seed>/`); details in
@@ -41,14 +43,15 @@ ring around each city block, with per-city limits for pharmacies, workshops and 
 
 | Kind | Where | Shape |
 |---|---|---|
-| 2 × 2 city | one in the middle of each cell of 736 blocks (70% of the cells) | a rigid grid of 2 × 2 city blocks of 180 × 120 (street axes 213 and 153 apart, ~459 × ~339 blocks with the streets, 3 × 3 streets; the long side runs east-west or north-south, drawn per city), 4 highway entrances, one per side (its middle crossing or one of its two corners, drawn) |
+| city of 4 to 12 blocks | one in the middle of each cell of 1876 blocks (70% of the cells) | its own shape (`core/CityShape`): 4 to 12 blocks (weights 22/19/16/13/10/8/5/4/3 %), grown from block (0, 0), at most 1400 × 1400 with the streets, holes filled; each column and row 70, 85 or 100% of 180 × 120 (126, 153 or 180 by 84, 102 or 120; the long side runs east-west or north-south, drawn per city), straight streets; up to 4 highway entrances, at most one per side, the outermost crossing of the side whose way out is clear of the city |
 
 There is only this kind of city: the octagonal cities and the 3 × 2 highway towns (with the rural_highway pattern and
 the fields) were removed on 7 Nov 2026; the grid went from 4 × 4 blocks of 186 (cells of 2,048) to 2 × 2 blocks of
 105 × 60 (cells of 512) and, on 8 Nov 2026, to 140 × 90 (cells of 576, to fit the structures of `structures/`); on
 10 Nov 2026 streets and highways became 33 wide (cells of 640); on 11 Nov 2026 the cities moved to the middle of
 cells of 648 and got 4 entrances; on 12 Nov 2026 the city blocks became 180 × 120 (cells of 736, highways of ~277 to
-~397 blocks), with gaps between the structures.
+~397 blocks), with gaps between the structures; on 1 Dec 2026 (branch `malha-livre`, stage 3) every city drew its
+shape of 4 to 12 blocks of 3 sizes (cells of 1876, highways of ~1280 to ~2270 blocks).
 
 - Each city stands at a single height: water is filled, hills are cut, and a 1:1 slope makes the transition.
 - Every city block has its 4 streets (the random removal of street segments, which was switched off, was taken out
@@ -224,8 +227,8 @@ cells of 648 and got 4 entrances; on 12 Nov 2026 the city blocks became 180 × 1
   holes (5 to 7 × 4 to 5) through the deck, ~1 per 80 blocks of bridge.
 - **Villages under the cities:** the villagers, zombie villagers, iron golems and cats of a village generated where
   the city now stands are removed (in the city and up to 32 blocks from it); ordinary animals stay.
-- **Street lights:** every 24 blocks on both sides of every city street, facing each other (7 a side on the segments
-  of 180, 5 on those of 120), shaped like the example structure `poste_exemplo` (a post of 13 on the sidewalk, an arm
+- **Street lights:** every 24 blocks on both sides of every city street, facing each other ((run − 20) / 24 + 1 a
+  side: 7, 6 and 5 on the segments of 180, 153 and 126, 5, 4 and 3 on those of 120, 102 and 84), shaped like the example structure `poste_exemplo` (a post of 13 on the sidewalk, an arm
   of 4 at a height of 12 over the lanes, an unlit lamp at its end), abandoned: 10% are gone and the rest are one of 5
   variants (mossy, dark, broken with half an arm, lamp fallen on the lane with a chain left hanging, overgrown with
   vines and leaves), with vines climbing the back of the post and hanging from the arm.
@@ -268,9 +271,8 @@ core/   the pure planner (no Minecraft classes), tested with JUnit
                   city center; the radius and area of influence from the outer edges of its border streets
   CityShape       the shape of a city: its blocks (4 to 12, by weights), the free ground of each column and row
                   (70, 85 or 100% of 180 x 120), the inner streets cut (0 to n / 2 pairs of blocks fused); a pure
-                  function of the city seed, inside 1400 a side (`draw`), or given block by block (`of`). Every
-                  city takes its shape from `City.shapeOf`: for now 2 x 2 full blocks (branch malha-livre, stage 2;
-                  `draw` is not used by the world yet)
+                  function of the city seed, inside 1400 a side (`draw`, what every city takes through
+                  `City.shapeOf`), or given block by block (`of`, the tests); the cuts are drawn but not used yet
   CityRings       what stands in the blocks of a city: the rings of structures drawn for the whole city, the 2 gas
                   stations, the special structures (~1 city in 5), the parks in a corner, the nature of the rest
   StreetLights    the street lights: where they stand, the 5 abandoned variants and the block at each height
@@ -281,6 +283,8 @@ core/   the pure planner (no Minecraft classes), tested with JUnit
   SpawnSpot       where a new world's spawn goes: 150 outside the border streets of the city nearest to the game's
                   spot, away from the other cities and the highways (118 beyond their slopes, else 48), on dry ground
   Wild            the core of a block: ground, trees and plants, kept out of the structures
+  LooseGroups     the groups of loose blocks (leaves, logs, vines, plants) that touch nothing holding them, on cells
+                  given as air, loose or holding (no game classes; gen/Floating reads the world for it)
   Ring            the ring of structures around a block (short sides whole, long sides in what is left), gaps, limits
   Structures      the 52 files (30 models) of `amcs/buildings/index.txt`: loading in order, box, ground layer,
                   rotation, per-city limits, digging with `cave_air`, the chests of the buildings taken out
@@ -312,7 +316,8 @@ gen/    the game layer
   NeighbourRepair after every chunk, repairs the neighbours already built (trees, lakes and ores of chunks decorated
                   later)
   Floating        natural vegetation left hanging in the air (pieces of trees, vines, snow): found and removed after
-                  every chunk, and checked by the audit (`vegetation_floating`)
+                  every chunk, and checked by the audit (`vegetation_floating`); the search is core/LooseGroups (past
+                  the area it reads, a column the plan clears does not hold a group)
   Palette         every block used (the structures included, turned by `BlockState.rotate`) + validation
   Spawners        sets up each zombie spawner of the buildings and houses when it is placed (the mob, light rules, pace) and
                   says what is wrong with one (read by the audit)
@@ -331,10 +336,10 @@ command/  /amcs (StructureCommands: locate structure and spawn), the block audit
 ### Stages
 
 1. **Is there a city?**
-   - The world is divided into cells of `cellSize` (736). Each cell has a city with the chance `cityChance` (70%), in
-     the middle of the cell.
-   - The city only exists if the terrain there is not mostly water and the height (median of 9 samples, at least sea
-     level + 2) is not above `maxCityLevel`.
+   - The world is divided into cells of `cellSize` (1876). Each cell has a city with the chance `cityChance` (70%), in
+     the middle of the cell, with the shape it draws (4 to 12 blocks).
+   - The city only exists if the middle of no more than half of its blocks is in water and its height (the median of
+     the dry ones, at least sea level + 2) is not above `maxCityLevel`.
 2. **Plan.**
    - Streets, blocks and lots come out of the city grid.
    - Highway links: a Gabriel graph. Each city reserves an entrance per neighbour, facing it.
@@ -361,8 +366,9 @@ after changing it), `zombieSpawners` (default `true`: the zombie spawners of the
 the game's spot, `core/SpawnSpot`, `gen/SpawnPoint`; only when a world is created).
 The geometry (widths, blocks, ramps, tunnels, bridges) is in `core/Params` and the cities in `core/City`. Changes
 apply to new chunks and change the plan: use a new world.
-`cellSize` (default 736) is the distance between neighbouring cities: the highways get longer with it. It must be at
-least 734; NeoForge raises a smaller value to 734 and rewrites the file (the log says "Configuration file ... is not
+`cellSize` (default 1876) is the distance between neighbouring cities: the highways get longer with it. It must be at
+least 1876 (two cities of up to 1400 × 1400 and their slopes never meet); NeoForge raises a smaller value (the 736 of
+the configs before 2.0.0) to 1876 and rewrites the file (the log says "Configuration file ... is not
 correct. Correcting"), the other values stay. The keys `minRadius` and `maxRadius` of old config files (they never
 changed the size of the cities) are removed from the file the same way.
 

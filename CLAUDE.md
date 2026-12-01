@@ -26,8 +26,9 @@
    world (cleanup, splitting files, comments, optimizations), the test passes unchanged and the `mod blocks:` and
    `stats:` lines stay the same (`tools/verify/compare_battery.py` ignores the counts of vanilla things:
    `loot_containers_anywhere`, `vegetation_checked`, `vegetation_floating_vanilla`). Only seed 20261027 repeats from
-   one run to the next; in the others the order in which the chunks finish can change a few vanilla blocks (finding
-   65). What the battery does not cover (bridge vines, fill, slopes, liquid sealing) is checked, in a change that only
+   one run to the next, and since the cities of 4 to 12 blocks its target t01 now and then does not (2 of 3 runs
+   alike): a different t01 is checked block by block with `compare_block_detail.py`; in the other seeds the order in
+   which the chunks finish can change a few vanilla blocks (finding 65). What the battery does not cover (bridge vines, fill, slopes, liquid sealing) is checked, in a change that only
    moves code, by an identical bytecode listing of the moved methods. The tools are in `tools/verify/`
    (`compare_battery.py`, `javap_dump.sh`, `compare_methods.py`, `compare_block_detail.py`, `chunk_diff.py`,
    `structure_cells.sh` with `compare_structure_cells.py`, `chest_walk.sh`, `floating_scan.py`, `world_column.py`).
@@ -47,21 +48,31 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
 ## Specification (current)
 
 ### Cities and streets
-- Every city is 2 × 2 blocks of 180 × 120 of free ground (`City.shapeOf`, a `core/CityShape` of blocks −1..0 with
-  every column and row at `Params.BLOCK_LONG_RUN` / `BLOCK_SHORT_RUN`; street axes 213 and 153 apart, the box of the
-  lines centered on the city center): 3 × 3 streets, 9 crossings, ~459 × ~339 blocks with the streets. Each city
-  draws (50%) whether the long side of its blocks runs east-west or north-south (`City.longX`).
-- A city stands in the middle of each world cell of `cellSize` (736 by default, `Params.DEFAULT`) when `cityChance`
-  (0.7) draws it and the middle is not mostly water nor higher than `maxCityLevel` (150); no position jitter. Water is
-  filled and hills are cut to the city's level. Neighbouring centers are `cellSize` apart; the highway between their
-  edges is ~277 to ~397 long. Every city reaches 230 from its center (`City.radius`, from the outer edges of its border
-  streets); its area of influence (`City.influence`, `City.influence(halfX, halfZ)`; the largest of any city
-  `Params.influence()`) is the half diagonal of the city (286) + 10 (`INFLUENCE_SLACK`) + a slope of 32 + 4 = ~332, so a
-  cell needs at least 734 (`Params.MIN_CELL_SIZE`; `Params.margin` = 335). NeoForge raises a `cellSize` under 734 to
-  734 and keeps the other values.
+- Every city draws its shape (`City.shapeOf` → `core/CityShape.draw`, a pure function of the city seed): 4 to 12
+  blocks (`CityShape.COUNT_WEIGHTS` 22/19/16/13/10/8/5/4/3 %, mean ~6.5), grown one by one from block (0, 0) among
+  the free cells beside a block (each as likely), the box never over 1400 a side with the streets
+  (`CityShape.MAX_EXTENT`, with the real sizes); a free cell closed in on its 4 sides is filled and counts in the
+  number drawn (a city always has exactly that number). Each block column has its own free ground along x and each
+  row along z, 70, 85 or 100% (`CityShape.SIZE_LEVELS`, each as likely) of 180 × 120 (`Params.BLOCK_LONG_RUN` /
+  `BLOCK_SHORT_RUN`): 126, 153 or 180 by 84, 102 or 120, so the streets stay straight; the box of the street lines is
+  centered on the city center. Each city draws (50%) whether the long side of its blocks runs east-west or
+  north-south (`City.longX`). The shape also draws 0 to n / 2 cut streets (pairs of blocks), not used yet: every
+  block keeps its 4 streets.
+- A city stands in the middle of each world cell of `cellSize` (1876 by default, the smallest, `Params.DEFAULT`) when
+  `cityChance` (0.7) draws it and its shape fits there (`City.trySite`: the terrain sampled at the middle of each block;
+  more than half in water and the cell has no city, else its level is the median height of the dry samples, at least
+  sea level + 2, and not above `maxCityLevel`, 150); no position jitter. Water is filled and hills are cut to the
+  city's level. Neighbouring centers are `cellSize` apart; the highways between neighbours are ~1280 to ~2270 long
+  (10th to 90th percentile on the synthetic terrains, median ~1520). A city reaches up to 656 from its center along x or
+  z (`City.radius`, the outer edges of its border streets: steps adding up to S reach ceil(S / 2) + 17 on one side,
+  floor(S / 2) + 16 on the other); its area of influence (`City.influence`, `City.influence(halfX, halfZ)`) is the
+  half diagonal of that box + 10 (`INFLUENCE_SLACK`) + a slope of 32 + 4. The largest of any city
+  (`Params.influence()`, `City.LARGEST_INFLUENCE`, by enumeration of the widest boxes a shape can have: 6 × 7 full
+  blocks, 656 × 553) is ~904, so a cell needs at least 1876 (`Params.MIN_CELL_SIZE`; `Params.margin` = 906). NeoForge
+  raises a smaller `cellSize` (such as the 736 of an older config) to 1876 and keeps the other values.
 - A street is 33 wide: 3 `smooth_stone` (sidewalk) + 27 `polished_deepslate` (lanes) + 3 `smooth_stone`
-  (`Params.STREET_HW` = 16.5, `STREET_LANE_HW` = 13.5). A segment is 180 or 120 (the side of the block) + 33 of
-  crossing; a 3 × 3 square of `smooth_stone` at each corner of a crossing. No street is ever cut: every block has its
+  (`Params.STREET_HW` = 16.5, `STREET_LANE_HW` = 13.5). A segment is the free ground of its column or row + 33
+  of crossing; a 3 × 3 square of `smooth_stone` at each corner of a crossing. No street is ever cut: every block has its
   4 streets.
 - Center line on the middle (17th) block, dashes of 11 with gaps of 6, as many as fit, centered: `white_concrete` in
   the city, `yellow_terracotta` on the highways.
@@ -69,8 +80,8 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   (`CROSSWALK_GAP` = 2, `CROSSWALK_DEPTH` = 3) of `white_concrete` stripes 1 wide with gaps of 1, parallel to the
   street, across the 27 lanes (14 stripes); zone `ChunkPlan.CROSSWALK`.
 - Street lights (`core/StreetLights`, `ChunkPlan.F_LAMP`/`F_POLE`): one every 24 blocks (`LAMP_EVERY`) on both sides
-  of every segment, facing each other, centered, away from the crosswalks and the crossings (7 a side on the segments
-  of 180, 5 on those of 120). A post of 13 on the sidewalk row next to the lanes, an arm of 4 slabs at 12 over the
+  of every segment, facing each other, centered, away from the crosswalks and the crossings ((run − 20) / 24 + 1 a
+  side: 7, 6 and 5 on the segments of 180, 153 and 126, 5, 4 and 3 on those of 120, 102 and 84). A post of 13 on the sidewalk row next to the lanes, an arm of 4 slabs at 12 over the
   lanes, an unlit glass lamp under its end. 10% are gone (`LAMP_GONE`); the others are one of 5 variants (~18% each):
   mossy, dark, broken (2 slabs of the arm, no lamp), fallen lamp (a chain at the end of the arm, the glass fallen on
   the lane, which is then not drivable) and overgrown (leaves on top); vines start 3 up and hang 1 block under the
@@ -92,9 +103,12 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   `ChunkBuilder.removeVillageMobs`); other animals stay; the battery reports how many.
 
 ### Highways, tunnels and bridges
-- 4 entrances per city (`City.EXITS`), one per side, drawn: the middle 3-way crossing of the side or one of its two
-  corners, never the same crossing twice; at a corner the highway continues one of the border streets straight
-  outwards. Gabriel neighbours that are among each other's 4 nearest are linked; the entrance is on the side facing
+- Up to 4 entrances per city (`City.EXITS`), at most one per side (`City.Layout`): among the convex corners of the
+  outline (the highway continues one of its border streets straight outwards) and its 3-way crossings, those whose
+  way out, from the end of the junction (`Params.JUNCTION` = 37) for 48 blocks (`FLAT_END`), keeps
+  `HIGHWAY_HW` + 3 (`OWN_CITY_CLEARANCE`) from every block of the city; on each side the outermost of them (one drawn
+  among those on the outermost line), never the same crossing twice; a side with none has no entrance. On the flat
+  synthetic terrains 91 to 98% of the candidate links get their highway. Gabriel neighbours that are among each other's 4 nearest are linked; the entrance is on the side facing
   the other city (the next best direction if that one is taken); each link is agreed by both cities.
 - A highway is 33 wide, like the streets: 3 `smooth_stone` (the outer one with a `stone_brick_wall` on top;
   `Params.HIGHWAY_SHOULDER` = 2) + 27 `polished_deepslate` (a `yellow_terracotta` line in the middle) + 3
@@ -107,7 +121,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   `mossy_stone_bricks`, `cracked_stone_bricks`, `mossy_cobblestone` and `stone_bricks` (`RoadDecay.bridgeStone`); the
   wall broken in stretches of 1 to 3 (`RoadDecay.wallGap`, noise of 2.5 above 0.8) and mossy in stretches (~half);
   holes through the deck, ~1 per 80 blocks (`Wreck.holes`), 5 to 7 across and 4 to 5 along with an irregular smooth
-  outline, their middle up to 6 from the axis, 8+ blocks from the ends; the hole columns are not drivable
+  outline (drawn on the exact position of each column along the highway, `Wreck.inHole`), their middle up to 6 from the axis, 8+ blocks from the ends; the hole columns are not drivable
   (`ChunkPlan.drivable`). Vines: in 35% of the columns just outside the walled edge of a bridge a strand held by the
   deck hangs down to the first block that is not air (`ChunkBuilder.bridgeVines`, in every chunk).
 
@@ -142,11 +156,15 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
 - Floating vegetation (`gen/Floating`): after every chunk, starting from the loose blocks next to what it opened, the
   orphan leaves it removed and what the neighbour repair removed, every group of natural decoration
   (`ChunkBuilder.isDecoration`) joined by a face, edge or corner that touches nothing holding it (any other non-air
-  block, a block the plan places, `Floating.Planned`, or the edge of the 3 × 3 chunks it may write) is removed, at any height; groups over
-  20,000 blocks count as standing (`Floating.MAX_GROUP`). The neighbour repair also removes what a chunk decorated
-  later grew into the bridge holes. The audit's `vegetation_floating` fails a group only within 7 columns
-  (`Floating.MOD_REACH`) of a road, lot or tunnel wall or of a slope whose ground the mod moved; Minecraft's own
-  floating groups farther away are counted in `vegetation_floating_vanilla`.
+  block, a block the plan places, `Floating.Planned`, or the edge of the 3 × 3 chunks it may write, unless past that
+  edge the plan clears the column: above a street or highway on the ground and its wall, or above the floor of a lot,
+  `Planned.clears`) is removed, at any height (the search is `core/LooseGroups`); groups over 20,000 blocks count as
+  standing (`LooseGroups.MAX_GROUP`). The neighbour repair also removes what a chunk decorated later grew into the
+  bridge holes. The audit's `vegetation_floating` fails a group only within 7 columns (`Floating.MOD_REACH`) of a road,
+  lot or tunnel wall or of a slope whose ground the mod moved, and for a tunnel (its lanes and walls) only a group
+  that starts at most 7 above its ceiling (the mod builds nothing higher there); Minecraft's own floating groups (the
+  jungle vines of the hills over the tunnels, those far from the mod) are counted in `vegetation_floating_vanilla`;
+  the audit reads past its area as support.
 
 ### Structures
 - Files: 52 `.nbt` in `src/main/resources/amcs/buildings/`, copies of the originals in `structures/`, listed in
@@ -196,7 +214,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
 - In a block: rows on the short sides run corner to corner, rows on the long sides fill what is left; structures
   never touch (gaps of 4 to 17, `Ring.GAP_MIN`/`GAP_MAX`); between the backs of opposite rows the woods of the core,
   with a clearance of 20 to 30 (`Ring.CORE_MIN`/`CORE_MAX`); never two of one model in a block (`Ring.row`); the trees
-  of the cores never enter a structure. ~7.3 structures in a block without a park, ~52% of the free ground covered.
+  of the cores never enter a structure. ~5.4 structures in a block without a park (7.8 in a full block of 180 × 120, ~52% of its free ground covered).
   The ramp building (102 × 72) only fits the rows of the short sides or a long side whose woods are narrow.
 - Limits per city (`Structures.LIMITS`, the rings of the whole city drawn at once, `CityRings.rings`, a group at its
   limit drawn again): pharmacies 3, workshops 2, every building and every special structure at most once (`Def.onePerCity`),
@@ -205,7 +223,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   blocks, a drawn row and its 1st or 2nd place (`CityRings.gasStations`, `Ring.Forced`; one that does not fit goes on
   to the next row or block). The special structures (the ramp building and the crash building), at most 2 per city
   (`Structures.LIMITS`), only in the cities that draw `CityRings.SPECIAL_CHANCE` = 0.40 (`CityRings.allowsSpecial`):
-  ~22% of the cities have one, the ramp building ~12%, the crash building ~13%, both ~3.6% (`WorldPlanTest`).
+  ~19% of the cities have one, the ramp building ~8%, the crash building ~13%, both ~1.7% (`WorldPlanTest`).
 - Barrels of the buildings (`core/Barrels`, types `buildings_*` and `special_buildings_*`, `Structures.isBuildingType`), drawn per copy (the lot's seed, or a random one
   for `/amcs spawn`, and the barrel's cell): 70% taken out (`Barrels.GONE`; in a stack the top ones), the others
   become single chests facing where the barrel faced; a barrel that holds something (a block on its top, something
@@ -271,7 +289,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   or down, the one with the fewest guards first; else an exploration spot away from them; the rooms open onto the
   street only when the house has no room elsewhere. In 300 copies of each house (`SpawnerDrawTest`): every copy its 1,
   always guarding a container; the copies share its few places near the containers (the garage house 5, the modern
-  house 8, the others 37 to 85 in 300 copies). ~14.7 houses per city: ~14.7 spawners per city.
+  house 8, the others 37 to 85 in 300 copies). ~19 houses per city (57.6% of the structures): ~19 spawners per city.
 - Commands (`command/StructureCommands`): `/amcs locate structure <category> [name]` (the nearest planned one,
   coordinates on the sidewalk in front of it) and `/amcs spawn <category> <name>` (2 blocks in front of the player,
   front toward the player, ground on the block the player stands on, the same rules as in the city with loot);
@@ -317,7 +335,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   saved in the template (`Template.banners`, applied by `Palette.applyBanner`), signs come out without text.
 
 ### Configuration, commands and determinism
-- Config (`config/abandonedmoderncity-common.toml`, `AmcsConfig`): `enabled`, `cellSize` (734–8192), `cityChance`,
+- Config (`config/abandonedmoderncity-common.toml`, `AmcsConfig`): `enabled`, `cellSize` (1876–8192), `cityChance`,
   `maxCityLevel`, `highways`, `highwayMaxLength`, `structureOvergrowth`, `zombieSpawners`, `spawnNearCity`. NeoForge
   keeps each value in its range.
 - Commands (op 2, `command/AmcsCommands`): `info`, `locate city|highway|tunnel|bridge`, `locate structure`, `spawn`,

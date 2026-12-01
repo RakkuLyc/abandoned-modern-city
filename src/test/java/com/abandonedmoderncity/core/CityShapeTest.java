@@ -60,6 +60,8 @@ class CityShapeTest {
                 counts[n]++;
                 checkBlocks(s, longX, where);
                 assertTrue(Math.hypot(s.width(), s.depth()) / 2 <= worst + 1e-9, "half diagonal: " + where);
+                double[] half = City.halfExtents(s);
+                assertTrue(City.influence(half[0], half[1]) <= Params.influence(), "influence: " + where);
                 int most = maxPairs(s);
                 int drawn = CityShape.cutsDrawn(seed, n);
                 assertTrue(drawn >= 0 && drawn <= n / 2, "cuts drawn: " + where);
@@ -354,6 +356,68 @@ class CityShapeTest {
         boolean[][] gap = {{true, true}, {false, false}};
         assertThrows(IllegalArgumentException.class,
                 () -> CityShape.of(-1, -1, new int[]{180, 180}, new int[]{120, 120}, gap, none));
+    }
+
+    /**
+     * Two blocks touching only by a corner (rare in the draw, 0 in 40,000, but possible from 9 blocks: a ring around 2
+     * free cells): the node between them is a crossing of 4 streets, every node has 2 or more streets and the streets
+     * are connected; the 2 free cells inside stay out of the city.
+     */
+    @Test
+    void twoBlocksTouchingOnlyByACornerMeetAtACrossingOfFourStreets() {
+        int[][] at = {{0, 0}, {0, -1}, {1, -1}, {2, -1}, {3, -1}, {3, 0}, {3, 1}, {2, 1}, {1, 1}};
+        boolean[][] blocks = new boolean[4][3];
+        int[][] none = new int[4][3];
+        for (int[] row : none) {
+            java.util.Arrays.fill(row, CityShape.NONE);
+        }
+        for (int[] b : at) {
+            blocks[b[0]][b[1] + 1] = true;
+        }
+        CityShape s = CityShape.of(0, -1, new int[]{180, 180, 180, 180}, new int[]{120, 120, 120}, blocks, none);
+        City c = new City(0, 0, 1234L, 1000, 1000, true, s, 70);
+        // the node (1, 1): block (0, 0) to its north-west and (1, 1) to its south-east, nothing else
+        assertTrue(s.contains(0, 0) && s.contains(1, 1) && !s.contains(1, 0) && !s.contains(0, 1));
+        assertTrue(c.xSegment(1, 0) && c.xSegment(1, 1) && c.zSegment(0, 1) && c.zSegment(1, 1), "4 streets");
+        City.Hit hit = new City.Hit();
+        c.query(c.U(1), c.V(1), hit);
+        assertTrue(hit.road && hit.lane && hit.count == 2, "a crossing at the node");
+        // the free cells (1, 0) and (2, 0) are not city
+        c.query((c.U(1) + c.U(2)) / 2, (c.V(0) + c.V(1)) / 2, hit);
+        assertFalse(hit.inside(), "the free cell (1, 0)");
+        c.query((c.U(2) + c.U(3)) / 2, (c.V(0) + c.V(1)) / 2, hit);
+        assertFalse(hit.inside(), "the free cell (2, 0)");
+        // every node 2 or more streets, the streets connected
+        Map<Long, List<Long>> adj = new HashMap<>();
+        for (int j = s.jMin(); j <= s.jMax() + 1; j++) {
+            for (int i = s.iMin(); i <= s.iMax() + 1; i++) {
+                if (j <= s.jMax() && c.xSegment(i, j)) {
+                    link(adj, key(i, j), key(i, j + 1));
+                }
+                if (i <= s.iMax() && c.zSegment(i, j)) {
+                    link(adj, key(i, j), key(i + 1, j));
+                }
+            }
+        }
+        for (List<Long> e : adj.values()) {
+            assertTrue(e.size() >= 2, "a dead end");
+        }
+        assertEquals(4, adj.get(key(1, 1)).size());
+        Long start = adj.keySet().iterator().next();
+        Set<Long> seen = new HashSet<>(List.of(start));
+        ArrayDeque<Long> todo = new ArrayDeque<>(List.of(start));
+        while (!todo.isEmpty()) {
+            for (Long m : adj.get(todo.poll())) {
+                if (seen.add(m)) {
+                    todo.add(m);
+                }
+            }
+        }
+        assertEquals(adj.size(), seen.size(), "connected");
+        // no highway exit at the node (it is not on the outline)
+        for (City.Exit e : c.exits()) {
+            assertFalse(e.i() == 1 && e.j() == 1, "an exit at the corner contact");
+        }
     }
 
     // ------------------------------------------------------------------ the sheet of shapes

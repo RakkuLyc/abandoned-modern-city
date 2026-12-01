@@ -52,7 +52,8 @@ public final class City {
     /** The structures, parks and nature of the blocks, and the draws behind them ({@link CityRings}). */
     public final CityRings rings;
 
-    private City(int ci, int cj, long seed, int cx, int cz, boolean longX, CityShape shape, int level) {
+    /** A city of cell (ci, cj) with this shape, centered at (cx, cz) (the tests build shapes the draw rarely gives). */
+    City(int ci, int cj, long seed, int cx, int cz, boolean longX, CityShape shape, int level) {
         this.ci = ci;
         this.cj = cj;
         this.id = Cache.key(ci, cj);
@@ -120,26 +121,41 @@ public final class City {
     // ------------------------------------------------------------------ stage 1
 
     /**
-     * Entrances (highways) of a city: one per side, rolled per city among the crossings that can leave that way (the
-     * border T crossing of the side or one of its two corners; one highway per crossing). A fully random choice of 4 of
-     * the 8 left many cities without an entrance toward their neighbour (23% of the highways lost).
+     * Entrances (highways) of a city: at most one per side, among the crossings of the outline that can leave that way
+     * with the way out clear of the city ({@link Layout}). A fully random choice of 4 of the 8 crossings of a 2 x 2
+     * city left many cities without an entrance toward their neighbour (23% of the highways lost).
      */
     public static final int EXITS = 4;
 
-    /**
-     * The shape of every city: 2 x 2 blocks of full size (blocks -1..0, 180 x 120 of free ground, the long side along x
-     * when {@code longX}), no street cut.
-     */
-    static CityShape shapeOf(boolean longX) {
-        int col = longX ? Params.BLOCK_LONG_RUN : Params.BLOCK_SHORT_RUN;
-        int row = longX ? Params.BLOCK_SHORT_RUN : Params.BLOCK_LONG_RUN;
-        boolean[][] all = {{true, true}, {true, true}};
-        int[][] none = {{CityShape.NONE, CityShape.NONE}, {CityShape.NONE, CityShape.NONE}};
-        return CityShape.of(-1, -1, new int[]{col, col}, new int[]{row, row}, all, none);
+    /** The shape of the city of this seed ({@link CityShape#draw}); {@code longX}: the long side of its blocks along x. */
+    static CityShape shapeOf(long seed, boolean longX) {
+        return CityShape.draw(seed, longX);
     }
 
-    /** The largest area of influence of any city ({@link Params#influence()}): that of the shape of {@link #shapeOf}. */
-    static final double LARGEST_INFLUENCE = Math.max(influenceOf(shapeOf(true)), influenceOf(shapeOf(false)));
+    /**
+     * The largest area of influence of any city ({@link Params#influence()}): that of the widest box any drawn shape
+     * can have, c columns and r rows with c + r at most {@link CityShape#MAX_BLOCKS} + 1 (blocks joined by their sides),
+     * each side the widest within {@link CityShape#MAX_EXTENT} ({@link CityShape#widestRuns}).
+     */
+    static final double LARGEST_INFLUENCE = largestInfluence();
+
+    private static double largestInfluence() {
+        double best = 0;
+        for (boolean longX : new boolean[]{true, false}) {
+            int colFull = longX ? Params.BLOCK_LONG_RUN : Params.BLOCK_SHORT_RUN;
+            int rowFull = longX ? Params.BLOCK_SHORT_RUN : Params.BLOCK_LONG_RUN;
+            for (int c = 1; c <= CityShape.MAX_BLOCKS; c++) {
+                for (int r = 1; c + r <= CityShape.MAX_BLOCKS + 1; r++) {
+                    int[] cols = CityShape.widestRuns(c, colFull);
+                    int[] rows = CityShape.widestRuns(r, rowFull);
+                    if (cols != null && rows != null) {
+                        best = Math.max(best, influenceOf(CityShape.box(cols, rows)));
+                    }
+                }
+            }
+        }
+        return best;
+    }
 
     private static double influenceOf(CityShape s) {
         double[] half = halfExtents(s);
@@ -171,8 +187,8 @@ public final class City {
         int cx = ci * p.cellSize() + p.cellSize() / 2;
         int cz = cj * p.cellSize() + p.cellSize() / 2;
         boolean longX = Hash.unit(Hash.next(h, 21)) < 0.5;
-        CityShape shape = shapeOf(longX);
-        Object r = trySite(p, t, cx, cz, radius(halfExtents(shape)));
+        CityShape shape = shapeOf(h, longX);
+        Object r = trySite(p, t, cx, cz, shape);
         if (r instanceof String s) {
             return s;
         }
@@ -180,25 +196,36 @@ public final class City {
         return new City(ci, cj, h, cx, cz, longX, shape, (Integer) r);
     }
 
-    /** The level of a city at (cx, cz), or why it cannot stand there. */
-    private static Object trySite(Params p, Terrain t, int cx, int cz, int radius) {
+    /**
+     * The level of a city of this shape centered at (cx, cz), or why it cannot stand there: the terrain is sampled at the
+     * middle of each block; more than half of them in water and the city does not stand there, else it takes the median
+     * height of the dry ones.
+     */
+    private static Object trySite(Params p, Terrain t, int cx, int cz, CityShape shape) {
         int sea = t.seaLevel();
-        int[] g = new int[9];
+        double[] u = lines(cx, shape, true);
+        double[] v = lines(cz, shape, false);
+        int[] g = new int[shape.count()];
         int n = 0;
         int wet = 0;
-        g[n++] = t.ground(cx, cz);
-        for (int k = 0; k < 8; k++) {
-            double a = k * Math.PI / 4;
-            int x = cx + (int) Math.round(StrictMath.cos(a) * radius * 0.7);
-            int z = cz + (int) Math.round(StrictMath.sin(a) * radius * 0.7);
-            if (t.water(x, z)) {
-                wet++;
-            } else {
-                g[n++] = t.ground(x, z);
+        for (int j = shape.jMin(); j <= shape.jMax(); j++) {
+            for (int i = shape.iMin(); i <= shape.iMax(); i++) {
+                if (!shape.contains(i, j)) {
+                    continue;
+                }
+                int c = i - shape.iMin();
+                int r = j - shape.jMin();
+                int x = (int) Math.floor((u[c] + u[c + 1]) / 2);
+                int z = (int) Math.floor((v[r] + v[r + 1]) / 2);
+                if (t.water(x, z)) {
+                    wet++;
+                } else {
+                    g[n++] = t.ground(x, z);
+                }
             }
         }
         // lakes and rivers are filled, but a city does not stand in the sea
-        if (wet > 4 || n == 0) {
+        if (2 * wet > shape.count() || n == 0) {
             return "mostly water";
         }
         int[] land = Arrays.copyOf(g, n);
@@ -265,7 +292,13 @@ public final class City {
 
         final CityShape shape;
 
-        Layout(CityShape shape, long seed) {
+        /**
+         * The highway exits: the possible ones are the corners of the outline (a highway continues either of its two
+         * border streets) and its T crossings; one whose way out, from the end of the junction for {@link Params#FLAT_END}
+         * blocks, would come within {@link Params#HIGHWAY_HW} + {@link Params#OWN_CITY_CLEARANCE} of a block of the city is
+         * left out. Each side keeps one (never the same crossing twice), among the outermost of that side, rolled.
+         */
+        Layout(CityShape shape, long seed, double[] uLine, double[] vLine) {
             this.shape = shape;
             this.n = Math.max(Math.max(-shape.iMin(), shape.iMax()), Math.max(-shape.jMin(), shape.jMax()));
             this.w = 2 * n + 1;
@@ -300,20 +333,38 @@ public final class City {
                     }
                 }
             }
-            // the border T crossings and the corners (two directions each) are the possible places; one per side is
-            // rolled (the middle T or one of the two corners, never the same crossing twice), and WorldPlan picks the
-            // entrances among those
+            List<Exit> clear = new ArrayList<>();
+            for (Exit e : ex) {
+                if (wayOutClear(e, shape, uLine, vLine)) {
+                    clear.add(e);
+                }
+            }
+            // one per side among the outermost (never the same crossing twice); WorldPlan picks the entrances among those
             List<Exit> picked = new ArrayList<>();
             List<Integer> dirs = new ArrayList<>(List.of(Exit.WEST, Exit.EAST, Exit.NORTH, Exit.SOUTH));
             dirs.sort(Comparator.comparingLong(d -> Hash.of(seed, 0x45584FL, d)));
             for (int dir : dirs) {
                 List<Exit> c = new ArrayList<>();
-                for (Exit e : ex) {
+                int outermost = Integer.MIN_VALUE;
+                for (Exit e : clear) {
                     boolean used = false;
                     for (Exit q : picked) {
                         used |= q.i() == e.i() && q.j() == e.j();
                     }
-                    if (e.dir() == dir && !used) {
+                    if (e.dir() != dir || used) {
+                        continue;
+                    }
+                    int out = switch (dir) {
+                        case Exit.EAST -> e.i();
+                        case Exit.WEST -> -e.i();
+                        case Exit.SOUTH -> e.j();
+                        default -> -e.j();
+                    };
+                    if (out > outermost) {
+                        outermost = out;
+                        c.clear();
+                    }
+                    if (out == outermost) {
                         c.add(e);
                     }
                 }
@@ -324,6 +375,38 @@ public final class City {
             }
             ex = picked;
             this.exits = List.copyOf(ex);
+        }
+
+        /**
+         * Whether a highway leaving through {@code e} keeps its distance from the blocks of the city (each with its
+         * streets) on its first {@link Params#FLAT_END} blocks past the junction, where it still runs straight out.
+         */
+        private static boolean wayOutClear(Exit e, CityShape shape, double[] uLine, double[] vLine) {
+            double x0 = uLine[e.i() - shape.iMin()];
+            double z0 = vLine[e.j() - shape.jMin()];
+            double dx = e.dir() == Exit.EAST ? 1 : e.dir() == Exit.WEST ? -1 : 0;
+            double dz = e.dir() == Exit.SOUTH ? 1 : e.dir() == Exit.NORTH ? -1 : 0;
+            double hw = Params.STREET_HW;
+            double need = Params.HIGHWAY_HW + Params.OWN_CITY_CLEARANCE;
+            for (int k = Params.JUNCTION + 1; k <= Params.JUNCTION + Params.FLAT_END; k++) {
+                double x = x0 + dx * k;
+                double z = z0 + dz * k;
+                for (int j = shape.jMin(); j <= shape.jMax(); j++) {
+                    for (int i = shape.iMin(); i <= shape.iMax(); i++) {
+                        if (!shape.contains(i, j)) {
+                            continue;
+                        }
+                        int c = i - shape.iMin();
+                        int r = j - shape.jMin();
+                        double ox = Math.max(Math.max(uLine[c] - hw - x, x - uLine[c + 1] - hw), 0);
+                        double oz = Math.max(Math.max(vLine[r] - hw - z, z - vLine[r + 1] - hw), 0);
+                        if (Math.hypot(ox, oz) < need) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
         }
 
         /** Whether block (i, j) belongs to the city. */
@@ -373,7 +456,7 @@ public final class City {
 
     /** The streets, crossings and highway exits of the blocks of the shape. */
     private Layout computeLayout() {
-        return new Layout(shape, seed);
+        return new Layout(shape, seed, uLine, vLine);
     }
 
     public int blockCount() {

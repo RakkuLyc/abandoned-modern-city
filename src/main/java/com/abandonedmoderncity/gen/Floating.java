@@ -2,6 +2,8 @@ package com.abandonedmoderncity.gen;
 
 import com.abandonedmoderncity.core.BlockCode;
 import com.abandonedmoderncity.core.ChunkPlan;
+import com.abandonedmoderncity.core.LooseGroups;
+import com.abandonedmoderncity.core.Profile;
 import com.abandonedmoderncity.core.WorldPlan;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -23,15 +25,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * logs, vines, snow layers, plants, huge mushrooms...). A group of loose blocks (joined by a face, an edge or a corner:
  * the trunks of acacias and the branches of large oaks only touch by an edge) <b>stands</b> when one of its blocks
  * touches any other block that is not air (the ground, stone, water, a structure), a block the plan places there, or
- * the edge of the area that can be read (what lies beyond is not known: it counts as support). A group that does not
- * stand floats.
+ * the edge of the area that can be read, where what lies beyond is not known and counts as support, unless the plan
+ * clears it ({@link Planned#clears}: a crown that leans over the city past the edge does not stand on it). A group that
+ * does not stand floats. The search is {@link LooseGroups}.
  */
 public final class Floating {
     private Floating() {
     }
-
-    /** A group larger than this is taken as standing (a whole forest canopy is never floating). */
-    static final int MAX_GROUP = 20_000;
 
     /** Reads a block of the world (inside the bounds given to {@link #find}). */
     public interface Reader {
@@ -75,93 +75,56 @@ public final class Floating {
             }
             return false;
         }
-    }
 
-    private static final byte STANDS = 1;
-    private static final byte FLOATS = 2;
+        /**
+         * Whether the plan clears (x, y, z) when it builds the column: above a street or highway on the ground (and the
+         * wall on its edge) or above the floor of a lot, everything is taken away (up to the top of the column), so
+         * only air or what the plan places ({@link #at}) can be there.
+         */
+        public boolean clears(int x, int y, int z) {
+            ChunkPlan p = plan.chunk(x >> 4, z >> 4);
+            int i = ChunkPlan.idx(x & 15, z & 15);
+            if (p.kind[i] == ChunkPlan.ROAD && p.struct[i] == Profile.GROUND) {
+                return y > ChunkPlan.surfaceY(p.h2[i]) + 1 && !at(x, y, z);
+            }
+            if (p.kind[i] == ChunkPlan.LOT) {
+                return y > p.h2[i] / 2 - 1 && !at(x, y, z);
+            }
+            return false;
+        }
+    }
 
     /**
      * The floating groups reached from the loose blocks in {@code seeds} (packed {@link BlockPos#asLong}), inside
-     * x0..x1, z0..z1, y0..y1 (a block next to the bounds counts as support). Each floating group is given to
-     * {@code out} once, as its positions. {@code state} remembers what was decided, so the same group is not walked
-     * twice when it is seeded again (pass the same map to later calls with the same bounds, or a new one).
+     * x0..x1, z0..z1, y0..y1 ({@link LooseGroups#find}). Past the sides of the bounds a block is not read: with
+     * {@code planKnowsOutside} the plan says whether it may hold the group (not where it clears the column above a
+     * street on the ground or a lot, {@link Planned#clears}), else it always may. Each floating group is given to
+     * {@code out} once, as its positions ({@link BlockPos#asLong}). {@code state} remembers what was decided (pass the
+     * same map to later calls with the same bounds, or a new one).
      */
-    public static void find(LongArrayList seeds, Reader world, Planned planned, int x0, int z0, int x1, int z1,
-                            int y0, int y1, Long2ByteOpenHashMap state, Consumer<LongArrayList> out) {
-        LongArrayList group = new LongArrayList();
-        LongArrayList queue = new LongArrayList();
-        for (int s = 0; s < seeds.size(); s++) {
-            long seed = seeds.getLong(s);
-            if (state.containsKey(seed)) {
-                continue;
-            }
-            int sx = BlockPos.getX(seed);
-            int sy = BlockPos.getY(seed);
-            int sz = BlockPos.getZ(seed);
-            if (sx < x0 || sx > x1 || sz < z0 || sz > z1 || sy < y0 || sy > y1
-                    || !loose(world.get(sx, sy, sz)) || planned.at(sx, sy, sz)) {
-                continue;
-            }
-            group.clear();
-            queue.clear();
-            queue.add(seed);
-            state.put(seed, FLOATS);
-            boolean stands = false;
-            for (int q = 0; q < queue.size() && !stands; q++) {
-                long p = queue.getLong(q);
-                group.add(p);
-                int px = BlockPos.getX(p);
-                int py = BlockPos.getY(p);
-                int pz = BlockPos.getZ(p);
-                for (int dy = -1; dy <= 1 && !stands; dy++) {
-                    for (int dz = -1; dz <= 1 && !stands; dz++) {
-                        for (int dx = -1; dx <= 1 && !stands; dx++) {
-                            if (dx == 0 && dy == 0 && dz == 0) {
-                                continue;
-                            }
-                            int nx = px + dx;
-                            int ny = py + dy;
-                            int nz = pz + dz;
-                            if (nx < x0 || nx > x1 || nz < z0 || nz > z1 || ny < y0 || ny > y1) {
-                                // beyond what can be read: it may stand there
-                                stands = true;
-                                break;
-                            }
-                            long n = BlockPos.asLong(nx, ny, nz);
-                            byte known = state.get(n);
-                            if (known == STANDS) {
-                                stands = true;
-                                break;
-                            }
-                            if (known == FLOATS) {
-                                continue;
-                            }
-                            BlockState b = world.get(nx, ny, nz);
-                            if (b.isAir()) {
-                                continue;
-                            }
-                            if (!loose(b) || planned.at(nx, ny, nz)) {
-                                stands = true;
-                                break;
-                            }
-                            state.put(n, FLOATS);
-                            queue.add(n);
-                        }
-                    }
-                }
-                if (queue.size() > MAX_GROUP) {
-                    stands = true;
-                }
-            }
-            if (stands) {
-                // the whole walked part (and what was queued) stands with it
-                for (int q = 0; q < queue.size(); q++) {
-                    state.put(queue.getLong(q), STANDS);
-                }
-            } else {
-                out.accept(new LongArrayList(group));
-            }
+    public static void find(LongArrayList seeds, Reader world, Planned planned, boolean planKnowsOutside, int x0, int z0,
+                            int x1, int z1, int y0, int y1, Long2ByteOpenHashMap state, Consumer<LongArrayList> out) {
+        LongArrayList packed = new LongArrayList(seeds.size());
+        for (int k = 0; k < seeds.size(); k++) {
+            long p = seeds.getLong(k);
+            packed.add(LooseGroups.pack(BlockPos.getX(p), BlockPos.getY(p), BlockPos.getZ(p)));
         }
+        LooseGroups.Cells cells = (x, y, z) -> {
+            BlockState b = world.get(x, y, z);
+            if (b.isAir()) {
+                return LooseGroups.AIR;
+            }
+            return !loose(b) || planned.at(x, y, z) ? LooseGroups.HOLDS : LooseGroups.LOOSE;
+        };
+        LooseGroups.Outside outside = planKnowsOutside ? (x, y, z) -> !planned.clears(x, y, z) : (x, y, z) -> true;
+        LooseGroups.find(packed, cells, outside, x0, z0, x1, z1, y0, y1, state, g -> {
+            LongArrayList positions = new LongArrayList(g.size());
+            for (int k = 0; k < g.size(); k++) {
+                long p = g.getLong(k);
+                positions.add(BlockPos.asLong(LooseGroups.x(p), LooseGroups.y(p), LooseGroups.z(p)));
+            }
+            out.accept(positions);
+        });
     }
 
     /** The loose blocks around a position (its 26 neighbours) added to {@code seeds}. */
@@ -188,13 +151,19 @@ public final class Floating {
      * Whether the mod could have left this floating group: one of its blocks lies within {@link #MOD_REACH} columns of a
      * column it builds (a road, a lot, a tunnel wall) or of a slope whose ground it moved, cut down to or filled up to a
      * limit of the plan (the ground right at {@code lo} or {@code hi}; a slope whose ground lies strictly between them
-     * kept the natural ground). A group far from those is the natural world's own: Minecraft hangs vines that hold on
+     * kept the natural ground). A tunnel (its lanes and its walls) changes nothing above its ceiling: it counts only for
+     * a group whose lowest block is at most {@link #MOD_REACH} above the ceiling (the jungle vines of the hill over a
+     * tunnel are Minecraft's own). A group far from those is the natural world's own: Minecraft hangs vines that hold on
      * nothing under jungle crowns and leaves plants over a lake a later chunk dug under them, with or without the mod
      * (review for 1.0.0, B1 and B2). The slope's ground is read through {@code world}, only inside x0..x1, z0..z1.
      */
     public static boolean nearModColumns(WorldPlan plan, Reader world, LongArrayList group, int x0, int z0, int x1, int z1,
                                          int minY, int maxY) {
         Map<Long, Boolean> seen = new HashMap<>();
+        int lowest = Integer.MAX_VALUE;
+        for (int k = 0; k < group.size(); k++) {
+            lowest = Math.min(lowest, BlockPos.getY(group.getLong(k)));
+        }
         for (int k = 0; k < group.size(); k++) {
             int gx = BlockPos.getX(group.getLong(k));
             int gz = BlockPos.getZ(group.getLong(k));
@@ -204,7 +173,7 @@ public final class Floating {
                     int z = gz + dz;
                     Boolean touched = seen.get(BlockPos.asLong(x, 0, z));
                     if (touched == null) {
-                        touched = modColumn(plan, world, x, z, x0, z0, x1, z1, minY, maxY);
+                        touched = modColumn(plan, world, x, z, x0, z0, x1, z1, minY, maxY, lowest);
                         seen.put(BlockPos.asLong(x, 0, z), touched);
                     }
                     if (touched) {
@@ -217,11 +186,14 @@ public final class Floating {
     }
 
     private static boolean modColumn(WorldPlan plan, Reader world, int x, int z, int x0, int z0, int x1, int z1,
-                                     int minY, int maxY) {
+                                     int minY, int maxY, int lowest) {
         ChunkPlan cp = plan.chunk(x >> 4, z >> 4);
         int i = ChunkPlan.idx(x & 15, z & 15);
         byte kind = cp.kind[i];
-        if (kind == ChunkPlan.ROAD || kind == ChunkPlan.LOT || kind == ChunkPlan.TUNNEL_WALL) {
+        if (kind == ChunkPlan.TUNNEL_WALL || kind == ChunkPlan.ROAD && cp.struct[i] == Profile.TUNNEL) {
+            return lowest <= ChunkPlan.surfaceY(cp.h2[i]) + ChunkBuilder.CEILING + MOD_REACH;
+        }
+        if (kind == ChunkPlan.ROAD || kind == ChunkPlan.LOT) {
             return true;
         }
         if (kind != ChunkPlan.SKIRT || x < x0 || x > x1 || z < z0 || z > z1) {

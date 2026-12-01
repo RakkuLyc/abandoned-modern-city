@@ -365,7 +365,7 @@ public final class WorldPlan {
     /** Null when the path keeps its distance from every city, else the reason. */
     private String clearOfCities(Highway h) {
         City.Hit hit = new City.Hit();
-        int junction = (int) Math.ceil(Params.STREET_HW + Params.HIGHWAY_HW + 4);
+        int junction = Params.JUNCTION;
         for (int k = 0; k <= h.length; k++) {
             double x = h.x(k);
             double z = h.z(k);
@@ -378,7 +378,7 @@ public final class WorldPlan {
                 continue;
             }
             c.query(x, z, hit);
-            double need = Params.HIGHWAY_HW + (own ? 3 : Params.FOREIGN_CITY_CLEARANCE);
+            double need = Params.HIGHWAY_HW + (own ? Params.OWN_CITY_CLEARANCE : Params.FOREIGN_CITY_CLEARANCE);
             if (hit.inside() || hit.edge < need) {
                 return "passes " + (own ? "too close to its own city" : "through/near city " + c.ci + "," + c.cj)
                         + " at point " + k;
@@ -726,7 +726,7 @@ public final class WorldPlan {
                         flags |= ChunkPlan.F_LIGHT;
                     }
                     // the wreck of an abandoned highway: holes through the bridges
-                    if (st == Profile.BRIDGE && zone != ChunkPlan.PARAPET && Wreck.inHole(band.d.holes, k, bandD)) {
+                    if (st == Profile.BRIDGE && zone != ChunkPlan.PARAPET && Wreck.inHole(band.d.holes, bandS, bandD)) {
                         flags |= ChunkPlan.F_HOLE;
                     }
                     cp.zone[i] = zone;
