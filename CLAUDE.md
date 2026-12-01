@@ -86,9 +86,10 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   1, parallel to the
   street, across the 27 lanes (14 stripes); zone `ChunkPlan.CROSSWALK`.
 - Street lights (`core/StreetLights`, `ChunkPlan.F_LAMP`/`F_POLE`): one every 24 blocks (`LAMP_EVERY`) on both sides
-  of every segment, facing each other, centered, away from the crosswalks and the crossings ((run − 20) / 24 + 1 a
-  side: 7, 6 and 5 on the segments of 180, 153 and 126, 5, 4 and 3 on those of 120, 102 and 84). A post of 13 on the sidewalk row next to the lanes, an arm of 4 slabs at 12 over the
-  lanes, an unlit glass lamp under its end. 10% are gone (`LAMP_GONE`); the others are one of 5 variants (~18% each):
+  of every street from one real crossing to the next, facing each other, centered, away from the crosswalks and the
+  crossings ((run − 20) / 24 + 1 a side: 7, 6 and 5 on a street of 180, 153 and 126, 5, 4 and 3 on one of 120, 102
+  and 84, more on a street through a crossing left straight). A post of 13 on the sidewalk row next to the lanes, an
+  arm of 4 slabs at 12 over the lanes, an unlit glass lamp under its end. 10% are gone (`LAMP_GONE`); the others are one of 5 variants (~18% each):
   mossy, dark, broken (2 slabs of the arm, no lamp), fallen lamp (a chain at the end of the arm, the glass fallen on
   the lane, which is then not drivable) and overgrown (leaves on top); vines start 3 up and hang 1 block under the
   arm; over the lanes nothing is lower than 11 but the fallen lamp. The neighbour repair puts the parts back; the

@@ -227,8 +227,9 @@ shape of 4 to 12 blocks of 3 sizes (cells of 1876, highways of ~1230 to ~2200 bl
   holes (5 to 7 × 4 to 5) through the deck, ~1 per 80 blocks of bridge.
 - **Villages under the cities:** the villagers, zombie villagers, iron golems and cats of a village generated where
   the city now stands are removed (in the city and up to 32 blocks from it); ordinary animals stay.
-- **Street lights:** every 24 blocks on both sides of every city street, facing each other ((run − 20) / 24 + 1 a
-  side: 7, 6 and 5 on the segments of 180, 153 and 126, 5, 4 and 3 on those of 120, 102 and 84), shaped like the example structure `poste_exemplo` (a post of 13 on the sidewalk, an arm
+- **Street lights:** every 24 blocks on both sides of every city street, from one real crossing to the next, facing
+  each other ((run − 20) / 24 + 1 a side: 7, 6 and 5 on a street of 180, 153 and 126, 5, 4 and 3 on one of 120, 102
+  and 84), shaped like the example structure `poste_exemplo` (a post of 13 on the sidewalk, an arm
   of 4 at a height of 12 over the lanes, an unlit lamp at its end), abandoned: 10% are gone and the rest are one of 5
   variants (mossy, dark, broken with half an arm, lamp fallen on the lane with a chain left hanging, overgrown with
   vines and leaves), with vines climbing the back of the post and hanging from the arm.
