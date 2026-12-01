@@ -395,6 +395,7 @@ hold where the idea applies: the neighbour repair and the rule of ladder and sup
 | 80 | Review for 1.0.0, Etapa 0 (`/amcs audit 16` on a copy of the seed 1 world) | `vegetation_floating`: a vine of 3 blocks at 2525,70–72,−3796 under jungle leaves (and 2 more vines nearby in a new world) | the vine holds by its east face on air; logging every block the mod writes around it showed none, and with the mod off the same vine floats at the same place: Minecraft hangs such vines under jungle crowns | fixed in the audit as finding 79: before 3 failures there, after 0 and `vegetation_floating_vanilla` = 3; with the cleanup of `gen/Floating` switched off (the code of finding 78) the audit still flags 39 groups in seed 20261027 and counts none as vanilla |
 | — | Battery (infrastructure) | servers failing with "Address already in use" | a server of an interrupted battery was still shutting down | the script uses port 25591 and refuses to start while a development server is alive (on Windows; on Linux only since finding 81) |
 | 81 | Review for 1.0.0, Etapa 0 (reading `tools/selftest.sh`) | on Linux the script started a battery while a development server was alive (it would delete the battery world and fight for the port) | the check asked PowerShell for the Java processes, so it only ran on Windows | on Linux the script asks `pgrep -f 'net\.neoforged\.devlaunch\.Main'` (the dots escaped so that it does not match a shell whose command line contains the pattern) and stops with the PID: checked with a server open, exit 2 before touching anything, while the old check alone did not refuse |
+| 82 | Game, branch `malha-livre` jar e2, 1 Dec 2026 (`/amcs audit` in the city nearest to the spawn, seed 1378574322303375347, a minute or two after the player got there) | 83 failures: `building_mismatch` (80, `dirt` where the plan has `grass_block`, at the city's floor) and `vegetation_over_road` (3 vines) | Minecraft's own random ticks around a player: grass under an opaque block turns to dirt, and vines grow. In the saved world each of the 4 columns read has a trunk of one of the mod's trees on the dirt (`tools/verify/world_column.py`); the same seed generated on the development server without a player (quick battery, PASS, city `City[-1,0]` the same) has `grass_block` under the same trunks. Not a generation error and not of the branch: the audit compares with the world as generated, and the battery never has a player nearby (simulation distance 4) | explained, not changed: the audit of a world where a player has been can show these; a change (dirt under the trunks, as vanilla trees have, or the audit accepting them) left for the user to decide |
 
 ## 4. How to reproduce
 
@@ -506,7 +507,13 @@ The world must not change. Checked: 99 unit tests pass and `FingerprintTest` kee
 changed: the steps of the first column and row instead of `SX`/`SZ`); the printed output of every test, against
 that of e1.1, the same line for line but the time of `FingerprintTest`; `MIN_CELL_SIZE` 734 and `Params.influence()`
 332.0069929215018 whichever of `City`, `Params` and `CityShape` a new JVM loads first; the full battery of 20261027
-identical to the reference, 1.60 ms per chunk (the row of 1 Dec, stage 2).
+identical to the reference, 1.60 ms per chunk (the row of 1 Dec, stage 2). Tested in the game by the author (1 Dec
+2026, the lean instance, a new world, seed 1378574322303375347): the jar loaded with no error, `/amcs info`,
+`locate city`, `plan` (PLAN OK, 9 street nodes, 32 lots), `locate structure house` answered; `audit` gave the 83
+failures of finding 82 (Minecraft's random ticks after the player got there, not the generation). The commands
+first failed for every command, `/gamemode` too: the game had been opened with a made-up offline name (`Rakku`) and
+the account's UUID, so it did not take the player for the owner of the world; opened with the account the launcher
+has selected they worked.
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e1.1` (1 Dec 2026, stage 1, asked by the user):** the cuts drawn from 0
 to n / 2 instead of 1 to n / 2 (`CityShape.cutsDrawn`). Checked: the jar is that of e1 but `CityShape.class` and the
