@@ -24,7 +24,7 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 /**
- * The shape of the cities ({@link CityShape}): 2 to 12 blocks, each number as likely, connected by their sides, no holes, at
+ * The shape of the cities ({@link CityShape}): 4 to 12 blocks, each number as likely, connected by their sides, no holes, at
  * most {@link CityShape#MAX_EXTENT} on a side, column and row sizes from the 3 levels, and the cut streets (pairs only,
  * never on the outline, every street node with 2 or more streets, the streets connected). Writes a sheet of shapes to
  * {@code build/test-renders/shapes/}.
@@ -96,7 +96,7 @@ class CityShapeTest {
                 assertEquals(s, CityShape.draw(seed, longX), "the same seed, the same shape: " + where);
             }
         }
-        assertTrue(fewerAnchors >= 1, "a city with no block after the cuts: " + fewerAnchors);
+        assertTrue(fewerAnchors >= 2, "a city with fewer than 2 blocks after the cuts: " + fewerAnchors);
         // every number of blocks as likely (40,000 cities: one point of percent is ~7 standard deviations)
         StringBuilder hist = new StringBuilder();
         for (int n = CityShape.MIN_BLOCKS; n <= CityShape.MAX_BLOCKS; n++) {
@@ -424,9 +424,9 @@ class CityShapeTest {
 
     @Test
     void writesASheetOfShapes() throws IOException {
-        // one city of each count (2 to 12, both orientations in turn), then two more of 12, one of 8 and one of 6
+        // one city of each count (4 to 12, both orientations in turn), then three more of 12, two of 8 and one of 6
         List<long[]> picks = new ArrayList<>();
-        int[] wanted = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12, 8, 6};
+        int[] wanted = {4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12, 12, 8, 8, 6};
         boolean[] used = new boolean[4 * CITIES];
         for (int w = 0; w < wanted.length; w++) {
             boolean longX = w % 2 == 0;

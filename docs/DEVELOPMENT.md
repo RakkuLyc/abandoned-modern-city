@@ -43,7 +43,7 @@ ring around each city block, with per-city limits for pharmacies, workshops and 
 
 | Kind | Where | Shape |
 |---|---|---|
-| city of 2 to 12 blocks | one in the middle of each cell of 1876 blocks (70% of the cells) | its own shape (`core/CityShape`): 2 to 12 blocks (each number as likely), grown from block (0, 0), at most 1400 × 1400 with the streets, holes filled; each column and row 70, 85 or 100% of 180 × 120 (126, 153 or 180 by 84, 102 or 120; the long side runs east-west or north-south, drawn per city), straight streets; 0 to n / 2 streets between two blocks cut, the pair one block (its strip ground of it, a crossing left straight drawn as one street); up to 4 highway entrances, at most one per side, the outermost crossing of the side whose way out is clear of the city |
+| city of 4 to 12 blocks | one in the middle of each cell of 1876 blocks (70% of the cells) | its own shape (`core/CityShape`): 4 to 12 blocks (each number as likely), grown from block (0, 0), at most 1400 × 1400 with the streets, holes filled; each column and row 70, 85 or 100% of 180 × 120 (126, 153 or 180 by 84, 102 or 120; the long side runs east-west or north-south, drawn per city), straight streets; 0 to n / 2 streets between two blocks cut, the pair one block (its strip ground of it, a crossing left straight drawn as one street); up to 4 highway entrances, at most one per side, the outermost crossing of the side whose way out is clear of the city |
 
 There is only this kind of city: the octagonal cities and the 3 × 2 highway towns (with the rural_highway pattern and
 the fields) were removed on 7 Nov 2026; the grid went from 4 × 4 blocks of 186 (cells of 2,048) to 2 × 2 blocks of
@@ -52,7 +52,7 @@ the fields) were removed on 7 Nov 2026; the grid went from 4 × 4 blocks of 186 
 cells of 648 and got 4 entrances; on 12 Nov 2026 the city blocks became 180 × 120 (cells of 736, highways of ~277 to
 ~397 blocks), with gaps between the structures; on 1 Dec 2026 (branch `malha-livre`, stage 3) every city drew its
 shape of 4 to 12 blocks of 3 sizes (cells of 1876, highways of ~1230 to ~2200 blocks); the same day 2 to 12, each
-number as likely.
+number as likely, then 4 to 12, each as likely.
 
 - Each city stands at a single height: water is filled, hills are cut, and a 1:1 slope makes the transition.
 - Every city block has its 4 streets (the random removal of street segments, which was switched off, was taken out
@@ -61,8 +61,9 @@ number as likely.
   the street; the rest (the core) is taken over by nature. About 1 block in 8 has a park of 110 × 64 in a corner,
   with the structures in an L along the two other streets.
 - **Structures (30 models, 52 files, `structures/`):** drawn at random in the ring (every model with the same chance,
-  then its color: the 12 houses make ~52% of the structures of the cities), with a per-city limit: pharmacies 3,
-  workshops 2, gas stations always 2 (2 small or 1 small and 1 large, half the cities each; never 2 large), and each building (apartment, skeleton, bluish, tower, apocalyptic, small, brutalist,
+  then its color: the 12 houses make ~52% of the structures of the cities), with a per-city limit: gas stations 3,
+  pharmacies 4, workshops 4, police stations 2, and at least 2 gas stations, 2 pharmacies, 2 workshops and 1 police station
+  in every city (reserved before the draw, `CityRings.MANDATORY`), and each building (apartment, skeleton, bluish, tower, apocalyptic, small, brutalist,
   wide, green tower, crash, ramp) at most 1 per city; the special structures (the ramp building and the crash
   building, the `special` category, at most 2 per city) only in the 40% of the cities that draw
   `CityRings.SPECIAL_CHANCE`: ~1 city in 5 has one (ramp ~12%, crash ~13%, both ~3.6%). Never two of the same structure (the same model, in any color)
@@ -271,7 +272,7 @@ core/   the pure planner (no Minecraft classes), tested with JUnit
   City            stage 1 (is there a city? center, shape, height) and stage 2 (streets, crossings, highway exits,
                   the lots of each block, cached); the street lines from the runs of the shape, centered on the
                   city center; the radius and area of influence from the outer edges of its border streets
-  CityShape       the shape of a city: its blocks (2 to 12, each as likely), the free ground of each column and row
+  CityShape       the shape of a city: its blocks (4 to 12, each as likely), the free ground of each column and row
                   (70, 85 or 100% of 180 x 120), the inner streets cut (0 to n / 2 pairs of blocks fused); a pure
                   function of the city seed, inside 1400 a side (`draw`, what every city takes through
                   `City.shapeOf`), or given block by block (`of`, the tests); the cut streets fuse pairs of blocks
@@ -339,7 +340,7 @@ command/  /amcs (StructureCommands: locate structure and spawn), the block audit
 
 1. **Is there a city?**
    - The world is divided into cells of `cellSize` (1876). Each cell has a city with the chance `cityChance` (70%), in
-     the middle of the cell, with the shape it draws (2 to 12 blocks).
+     the middle of the cell, with the shape it draws (4 to 12 blocks).
    - The city only exists if the middle of no more than half of its blocks is in water and its height (the median of
      the dry ones, at least sea level + 2) is not above `maxCityLevel`.
 2. **Plan.**

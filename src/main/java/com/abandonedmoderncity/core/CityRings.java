@@ -8,7 +8,8 @@ import java.util.Map;
 
 /**
  * What stands in the blocks of a {@link City}: the ring of structures against the sidewalks of every block (drawn for
- * the whole city at once under the limits per city of {@link Structures#LIMITS}), its 2 gas stations, whether it may
+ * the whole city at once under the limits per city of {@link Structures#LIMITS}), its mandatory structures
+ * ({@link #MANDATORY}), whether it may
  * have the special structure, the park in a corner of some blocks and the nature that takes over the rest. Pure
  * functions of the city's seed; the lots of each block are cached by {@link City#lots}.
  */
@@ -72,8 +73,8 @@ public final class CityRings {
      * by its anchor, over the rectangle of both), so that the
      * spawn limits per city ({@link Structures#LIMITS}) hold whatever block is asked for first. A city that does not
      * draw {@link #SPECIAL_CHANCE} starts with the {@code special} group full: none of it is ever drawn there. Every
-     * city has exactly 2 gas stations ({@link #gasStations}): the {@code gas_station} group starts full, so the rings
-     * never draw one, and the 2 are placed first in their reserved rows.
+     * city has its mandatory structures ({@link #mandatory}): they count in their group from the start, so the rings
+     * draw more of it only up to its limit, and they are placed first in their reserved rows.
      */
     private Map<Long, List<Lot>> rings() {
         Map<Long, List<Lot>> r = rings;
@@ -91,26 +92,28 @@ public final class CityRings {
                         }
                     }
                 }
-                Ring.Forced[] gas = gasStations(blocks.size());
+                Ring.Forced[] reserved = mandatory(blocks.size());
                 Map<Long, List<Lot>> out = new HashMap<>();
-                // a station still due after the last block (its row closed before its place, and no row after it):
-                // the city is drawn again with it first in the first row of its block, then of the next block
+                // a reserved structure still due after the last block (no row of its block had room for it): the city
+                // is drawn again with it first in the first row of its block, then of the next block
                 for (int attempt = 0; attempt <= 2 * blocks.size(); attempt++) {
                     Map<String, Integer> used = new HashMap<>();
                     if (!allowsSpecial()) {
                         used.put("special", Structures.LIMITS.get("special"));
                     }
-                    // the 2 gas stations come only from their reserved rows, never from the draw of the rings
-                    used.put("gas_station", Structures.LIMITS.get("gas_station"));
+                    // the reserved structures count in their group: the rings draw more of it only up to its limit
+                    for (String group : MANDATORY) {
+                        used.merge(group, 1, Integer::sum);
+                    }
                     ArrayDeque<Ring.Forced> due = new ArrayDeque<>();
-                    for (Ring.Forced g : gas) {
+                    for (Ring.Forced g : reserved) {
                         g.reset();
                     }
                     out = new HashMap<>();
                     for (int b = 0; b < blocks.size(); b++) {
                         int bi = (int) blocks.get(b)[0];
                         int bj = (int) blocks.get(b)[1];
-                        for (Ring.Forced g : gas) {
+                        for (Ring.Forced g : reserved) {
                             if (g.block == b) {
                                 due.add(g);
                             }
@@ -148,53 +151,35 @@ public final class CityRings {
     public static final double SPECIAL_CHANCE = 0.40;
 
     /**
-     * Whether this city's 2 gas stations are both small; else one small and one large (always 2 stations,
-     * never 2 large ones; half the cities each).
+     * The structures every city has, by group, reserved before its rings (one entry each): 2 gas stations, 2 pharmacies,
+     * 2 car workshops and the police station. The rings may draw more of them, up to {@link Structures#LIMITS}.
      */
-    public boolean twoSmallGasStations() {
-        // a city of one block (2 blocks fused) takes a small and a large: never two of one model in a block (Ring.row)
-        return !oneBlock() && Hash.unit(Hash.of(city.seed, 0x47415353L, 0)) < 0.5; // "GASS"
-    }
-
-    /** Whether the city is a single block (its 2 blocks fused into one). */
-    private boolean oneBlock() {
-        CityShape s = city.shape;
-        return s.count() - s.cuts() == 1;
-    }
+    static final String[] MANDATORY = {"gas_station", "gas_station", "pharmacy", "pharmacy", "workshop", "workshop",
+            "police_station"};
 
     /**
-     * The 2 gas stations of this city: small and small or small and large ({@link #twoSmallGasStations}), the color drawn, each in its own
-     * block (2 different ones of the {@code blocks} of the city, in the order the rings are drawn), in a row drawn
-     * from the 4 of its block and as its 1st or 2nd structure. One that does not fit there goes on to the next row (or
-     * block; one still due after the last block is moved to the first place of its block, then of the next, and the
-     * city drawn again: {@code rings}): {@code WorldPlanTest} checks that every city gets its 2.
+     * The mandatory structures of this city ({@link #MANDATORY}): for each, a model of its group and a color drawn, and
+     * its block, the blocks taken in turn from a drawn one (so the two of a group stand in different blocks: a city has
+     * 2 or more), as the first structure of the first row with room in it (a block takes them one a row, in
+     * order, and draws no structure of their model while they are due). One that does not fit there goes on to the next row (or block; one still due after the last block is
+     * moved to the first place of its block, then of the next, and the city drawn again: {@code rings}):
+     * {@code WorldPlanTest} checks that every city gets them all.
      */
-    private Ring.Forced[] gasStations(int blocks) {
-        long h = Hash.of(city.seed, 0x47415353L, 1);
-        boolean small = twoSmallGasStations();
-        // which of the 2 is the large one (when there is one)
-        int large = blocks == 1 ? 0 : Hash.range(Hash.next(h, 1), 0, 1);
+    private Ring.Forced[] mandatory(int blocks) {
         if (blocks == 0) {
             return new Ring.Forced[0];
         }
-        int first = Hash.range(Hash.next(h, 2), 0, blocks - 1);
-        // a city of one block (2 blocks fused into one) gets both there
-        int second = blocks == 1 ? 0 : Hash.range(Hash.next(h, 3), 0, blocks - 2);
-        if (blocks > 1 && second >= first) {
-            second++;
-        }
-        Ring.Forced[] out = new Ring.Forced[2];
-        for (int i = 0; i < 2; i++) {
+        long h = Hash.of(city.seed, 0x4D414E44L, 0); // "MAND"
+        int start = Hash.range(Hash.next(h, 1), 0, blocks - 1);
+        Ring.Forced[] out = new Ring.Forced[MANDATORY.length];
+        for (int i = 0; i < MANDATORY.length; i++) {
             long g = Hash.next(h, 10 + i);
-            String type = !small && i == large ? "gas_station" : "gas_station_small";
-            List<Structures.Def> colors = Structures.MODELS.stream()
-                    .filter(m -> m.get(0).type().equals(type)).findFirst().orElseThrow();
-            Structures.Def def = colors.get(Hash.range(Hash.next(g, 1), 0, colors.size() - 1));
-            // in a city of one block (2 blocks fused) the first, the large one when there is one, is the first structure
-            // of the first row, with the whole block still free, and the second is drawn in one of the last 2 rows
-            int row = blocks == 1 ? (i == 0 ? 0 : Hash.range(Hash.next(g, 2), 2, 3)) : Hash.range(Hash.next(g, 2), 0, 3);
-            int slot = blocks == 1 && i == 0 ? 0 : Hash.range(Hash.next(g, 3), 0, 1);
-            out[i] = new Ring.Forced(def, i == 0 ? first : second, row, slot);
+            String group = MANDATORY[i];
+            List<List<Structures.Def>> models = Structures.MODELS.stream()
+                    .filter(m -> group.equals(m.get(0).group())).toList();
+            List<Structures.Def> colors = models.get(Hash.range(Hash.next(g, 1), 0, models.size() - 1));
+            Structures.Def def = colors.get(Hash.range(Hash.next(g, 2), 0, colors.size() - 1));
+            out[i] = new Ring.Forced(def, (start + i) % blocks, 0, 0);
         }
         return out;
     }

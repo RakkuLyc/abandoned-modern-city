@@ -24,12 +24,12 @@ import java.util.List;
  * ({@link #zCut}). The anchor of a fused pair is its west or north block ({@link #isAnchor}).
  *
  * <h2>The draw</h2>
- * {@link #draw} is a pure function of the city seed and its orientation: the number of blocks (2 to 12,
+ * {@link #draw} is a pure function of the city seed and its orientation: the number of blocks (4 to 12,
  * each as likely), the size of each column and row ({@link #SIZE_LEVELS} of the full size), the blocks grown
  * one by one from (0, 0) inside {@link #MAX_EXTENT}, every closed hole filled, and 0 to n / 2 cuts.
  */
 public final class CityShape {
-    public static final int MIN_BLOCKS = 2;
+    public static final int MIN_BLOCKS = 4;
     public static final int MAX_BLOCKS = 12;
     /** Free ground of a column or row, in percent of the full block side; each one is drawn evenly. */
     public static final int[] SIZE_LEVELS = {70, 85, 100};

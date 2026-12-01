@@ -381,14 +381,14 @@ public final class Structures {
     public static final int MIN_DEPTH;
     public static final int MIN_WIDTH;
     /**
-     * Most structures of a group per city: pharmacies 3 (both kinds), car workshops 2 (both kinds), gas stations 2
-     * (both kinds; every city has exactly 2, never 2 large ones, placed in reserved rows: the rings never draw one,
-     * {@link CityRings#twoSmallGasStations}), the special structures 2 (each once, {@link Def#onePerCity}; only in
-     * the cities that draw {@link CityRings#SPECIAL_CHANCE}), the police station 1.
+     * Most structures of a group per city: gas stations 3 (both kinds), pharmacies 4 (both kinds), car workshops 4
+     * (both kinds), the police station 2 (every city has at least 2 gas stations, 2 pharmacies, 2 workshops and 1
+     * police station, reserved before its rings: {@link CityRings#MANDATORY}), the special structures 2 (each once,
+     * {@link Def#onePerCity}; only in the cities that draw {@link CityRings#SPECIAL_CHANCE}).
      * The group is the start of the structure's type.
      */
-    public static final Map<String, Integer> LIMITS = Map.of("pharmacy", 3, "workshop", 2, "gas_station", 2, "special", 2,
-            "police_station", 1);
+    public static final Map<String, Integer> LIMITS = Map.of("pharmacy", 4, "workshop", 4, "gas_station", 3, "special", 2,
+            "police_station", 2);
     /**
      * Kinds of loot by the start of the structure type; every other type (the buildings) gets {@code building}.
      * {@code police_station} has its own theme (same vanilla tables as {@code building}) so an

@@ -804,4 +804,14 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   zombie spawner; a container came back empty of its table and a banner without its design. Now the repair sets up the
   block entity as the lot does (`ChunkBuilder.setUp`: the loot table of the structure, its kind and access, with the
   same seed; the spawner; the banner's design).
+- **Mandatory structures and 4 to 12 blocks** (1 Dec 2026, asked by the user; the world changes). The user changed
+  the rules of the structures per city: gas stations from exactly 2 (never 2 large, 2 small in half the cities) to
+  2 to 3 (any of them); pharmacies from at most 3 to 2 to 4; workshops from at most 2 to 2 to 4; the police station
+  from at most 1 to 1 to 2; buildings, houses and the special structures as before. The mandatory ones are reserved
+  before the rings like the 2 gas stations were (`CityRings.MANDATORY`, `mandatory`, replacing `gasStations` and
+  `twoSmallGasStations`): the blocks taken in turn so the two of a group stand apart, each the first structure of a
+  row; a block draws no structure of a model still due in it (a drawn pharmacy of the same model kept the reserved one
+  out: a city had no police station and 1 gas station in the first run). With them a city of 2 blocks could not hold
+  the 7, so the user set the minimum back to 4 blocks (4 to 12, each as likely, 1 in 9, mean 8). `mod_version`
+  2.0.0-malha-livre-e5.1.
 

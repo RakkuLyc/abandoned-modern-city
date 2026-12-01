@@ -52,50 +52,48 @@ class WorldPlanTest {
     }
 
     @Test
-    void everyCityHasTwoGasStationsNeverTwoLarge() {
-        // exactly 2 gas stations in every city: 2 small or 1 small and 1 large (half the cities each), never 2 large
+    void everyCityHasItsMandatoryStructures() {
+        // at least 2 gas stations (small or large, any of them), 2 pharmacies, 2 workshops and 1 police station in every
+        // city, at most their limits (3, 4, 4, 2); the two of a group in different blocks when they are the reserved ones
         java.util.Set<String> seen = new java.util.HashSet<>();
-        int twoSmall = 0;
-        int sameBlock = 0;
+        Map<String, Integer> totals = new java.util.TreeMap<>();
+        int large = 0;
+        int cities = 0;
         for (long seed : SEEDS) {
             for (TestTerrain.Kind kind : TestTerrain.Kind.values()) {
                 for (City c : allCities(plan(seed, kind))) {
                     if (!seen.add(c.seed + " " + c)) {
                         continue;
                     }
+                    cities++;
+                    Map<String, Integer> groups = new HashMap<>();
                     int n = c.gridHalf();
-                    int small = 0;
-                    int large = 0;
-                    java.util.Set<String> blocks = new java.util.HashSet<>();
                     for (int bj = -n; bj <= n; bj++) {
                         for (int bi = -n; bi <= n; bi++) {
                             for (Lot l : c.lots(bi, bj)) {
-                                if (l.building == null || !"gas_station".equals(l.building.group())) {
+                                if (l.building == null || l.building.group() == null) {
                                     continue;
                                 }
-                                blocks.add(bi + "," + bj);
-                                if (l.building.type().equals("gas_station_small")) {
-                                    small++;
-                                } else {
-                                    assertEquals("gas_station", l.building.type());
-                                    large++;
-                                }
+                                groups.merge(l.building.group(), 1, Integer::sum);
+                                large += l.building.type().equals("gas_station") ? 1 : 0;
                             }
                         }
                     }
-                    assertEquals(2, small + large, c + ": " + small + " small, " + large + " large");
-                    assertTrue(large <= 1, c + ": 2 large gas stations");
-                    assertEquals(c.rings.twoSmallGasStations(), large == 0, c + ": the drawn pair");
-                    twoSmall += large == 0 ? 1 : 0;
-                    sameBlock += blocks.size() == 1 ? 1 : 0;
+                    for (String group : List.of("gas_station", "pharmacy", "workshop", "police_station")) {
+                        long want = java.util.Arrays.stream(CityRings.MANDATORY).filter(group::equals).count();
+                        int got = groups.getOrDefault(group, 0);
+                        assertTrue(got >= want && got <= Structures.LIMITS.get(group), c + " " + group + ": " + got);
+                        totals.merge(group, got, Integer::sum);
+                    }
                 }
             }
         }
-        int cities = seen.size();
-        System.out.printf("[WorldPlanTest] gas stations: %d distinct cities, all with 2; 2 small %d (%.1f%%), small and"
-                + " large %d; both in one block %d%n", cities, twoSmall, 100.0 * twoSmall / cities, cities - twoSmall,
-                sameBlock);
-        assertTrue(twoSmall > 0.4 * cities && twoSmall < 0.6 * cities, "about half each: " + twoSmall + " of " + cities);
+        final int count = cities;
+        System.out.printf("[WorldPlanTest] mandatory structures: %d distinct cities, all with them; per city %s; large gas"
+                + " stations %d of %d%n", count, totals.entrySet().stream()
+                .map(e -> e.getKey() + " " + String.format("%.2f", (double) e.getValue() / count)).toList(), large,
+                totals.get("gas_station"));
+        assertTrue(cities > 100, "cities: " + cities);
     }
 
     @Test
@@ -763,7 +761,7 @@ class WorldPlanTest {
                 cities++;
                 int n = c.gridHalf();
                 assertTrue(c.isCityBlock(0, 0), "center block");
-                // spawn limits per city (pharmacies 3, workshops 2, gas stations 2)
+                // spawn limits per city (gas stations 3, pharmacies 4, workshops 4, police stations 2)
                 Map<String, Integer> groups = new HashMap<>();
                 Map<String, Integer> buildings = new HashMap<>();
                 for (int bj = -n; bj <= n; bj++) {
@@ -794,8 +792,11 @@ class WorldPlanTest {
                 for (var e : groups.entrySet()) {
                     assertTrue(e.getValue() <= Structures.LIMITS.get(e.getKey()), c + " " + e);
                 }
-                // always 2 gas stations
-                assertEquals(2, groups.getOrDefault("gas_station", 0), c + " " + groups);
+                // the mandatory structures: at least 2 gas stations, 2 pharmacies, 2 workshops and 1 police station
+                for (String group : CityRings.MANDATORY) {
+                    long want = java.util.Arrays.stream(CityRings.MANDATORY).filter(group::equals).count();
+                    assertTrue(groups.getOrDefault(group, 0) >= want, c + " " + group + " " + groups);
+                }
                 // never the same building twice in a city
                 for (var e : buildings.entrySet()) {
                     assertEquals(1, e.getValue(), c + " has " + e.getValue() + " " + e.getKey());

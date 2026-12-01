@@ -135,7 +135,7 @@ public final class Ring {
                     boolean north = (k == 0) == northFirst;
                     int other = north ? dS : dN;
                     int depth = row(out, x0 + dW + gW, x1 - dE - gE, z0, z1, north ? Structures.NORTH : Structures.SOUTH,
-                            h - coreNS - Math.max(other, Structures.MIN_DEPTH), rs, used, keepOut, f);
+                            h - coreNS - Math.max(other, Structures.MIN_DEPTH), rs, used, keepOut, f, forced);
                     int g = depth > 0 ? Hash.range(Hash.next(rs, 7), GAP_MIN, GAP_MAX) : 0;
                     if (north) {
                         dN = depth;
@@ -148,7 +148,7 @@ public final class Ring {
                     boolean west = (k == 0) == westFirst;
                     int other = west ? dE : dW;
                     int depth = row(out, x0, x1, z0 + dN + gN, z1 - dS - gS, west ? Structures.WEST : Structures.EAST,
-                            w - coreWE - Math.max(other, Structures.MIN_DEPTH), rs, used, keepOut, f);
+                            w - coreWE - Math.max(other, Structures.MIN_DEPTH), rs, used, keepOut, f, forced);
                     int g = depth > 0 ? Hash.range(Hash.next(rs, 7), GAP_MIN, GAP_MAX) : 0;
                     if (west) {
                         dW = depth;
@@ -182,7 +182,7 @@ public final class Ring {
      * {@code forced} structure (or null) is placed as the {@link Forced#slot}-th of the row, if it fits.
      */
     private static int row(List<Lot> out, int x0, int x1, int z0, int z1, int side, int maxDepth, long seed,
-                           Map<String, Integer> used, int[] keepOut, Forced forced) {
+                           Map<String, Integer> used, int[] keepOut, Forced forced, Deque<Forced> due) {
         boolean alongX = side == Structures.NORTH || side == Structures.SOUTH;
         int length = alongX ? x1 - x0 + 1 : z1 - z0 + 1;
         int at = 0;
@@ -207,8 +207,15 @@ public final class Ring {
                     && used.getOrDefault(def.group(), 0) >= Structures.LIMITS.get(def.group())
                     // a building already in the city (any block of it)
                     || def.onePerCity() && used.getOrDefault("model:" + def.model(), 0) >= 1;
+            // a structure still due in this block keeps its model for itself (never two of one model in a block)
+            boolean reserved = false;
+            if (!force) {
+                for (Forced q : due) {
+                    reserved |= !q.placed && q.def.model().equals(def.model());
+                }
+            }
             // already in this block (any of its rows): never two of the same structure (any color of it) in one block
-            if (full || inBlock || def.depth() > maxDepth || def.front() > length - at) {
+            if (full || inBlock || reserved || def.depth() > maxDepth || def.front() > length - at) {
                 failures++;
                 continue;
             }
