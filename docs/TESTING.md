@@ -119,7 +119,7 @@ Each terrain runs with the seeds `20261104`, `-3297019724594858492` and `42`, on
 
 ## 2. What is checked
 
-### Unit (106 tests)
+### Unit (107 tests)
 
 | Test | Checks |
 |---|---|
@@ -138,6 +138,7 @@ Each terrain runs with the seeds `20261104`, `-3297019724594858492` and `42`, on
 | `WorldPlanTest.cutStreetsAreGroundOfTheFusedBlock` | flat and hills terrains: every column of the strip of a cut street (every 3 along, 2 across) is lot ground of the fused block, never street, and has a lot (`City.lotAt` through the anchor): 154 cut segments, 112,948 columns; no node with a single street; 148 crossings left a straight street; writes `cut_streets.png` (the plan around one of them, the sheet the user decided on) |
 | `WorldPlanTest.streetWidthIsConstantOnStraightStreets` | every straight city street has exactly 33 columns; the zebra is on rows 2 to 4 of the segment, with 14 stripes, and on no other row; none at a crossing left straight by cut streets |
 | `WorldPlanTest.highwayNetworkIsConsistentAndWellConnected` | 21 terrain × seed combinations: Gabriel symmetric, a highway starts and ends exactly at the entrance of each city, curve radius ≥ 60, points ~1 block apart, maximum length, an entrance crossing never used twice (a corner has two exits, but only one highway), at most 4 highways per city (`City.EXITS`), no pair of highways too close (no crossings); limits: flat/hills ≥ 85% of the links and ≤ 5% of cities without a highway, mountains/rivers/canyons ≤ 15%, and at least half of the cells with a city (except islands); writes `network_*.png` |
+| `WorldPlanTest.highwayLinksLostToTightCurvesAreMeasured` | the highway links lost on land, measured (stage 5 of the free-grid cities, 1 Dec 2026): the cities of 30 seeds on the flat terrain (the terrains of a seed give the same cities and links), 3,284 links, 3,169 kept (96.5%), 115 lost, every one to a curve tighter than 60; of the 230 ends of those links 20 on the side of their city facing the other city best, 0 on a city whose best side has no entrance, 210 whose best side's one entrance another highway of the city took; the lost links that would pass the curve (upper bounds, the other checks not run): 113 sharing the entrance of the best side, 1 from the entrances no other highway uses, 16 trading entrances with the highway that took the side; 9 of the 115 split the network. The user chose to keep the rule (1 Dec 2026) |
 | `FloraTest.overgrownBlocksAreConsistent` | 6 cores of 140 × 90 (the test uses this fixed size): more than 120 trees each, crowns inside the block, every vine held by a leaf/log or under another vine, every leaf with a distance of 1 to 6 and a neighbour one step closer to the wood (vanilla's leaf decay rule), plants only 1 block above the ground and only on soil (grass, moss, coarse dirt), the top halves of tall plants right, rubble never floats; no tree enters a structure; writes `wild_block.png` |
 | `FloraTest.parksAreOvergrownAndKeepTheirFountain` | 6 parks: the same rules for plants and vines, every block of the fountain in place (only the chest → mossy cobblestone swap, the mossy slabs of the ring and the stone floor turned mossy), strands of vine on the fountain; writes `wild_park.png` |
 | `RoadDecayTest.aboutThreeColumnsInTenAreTakenInPatches` | 1.9 million columns in 3 seeds: 29.8% taken, deterministic, in patches (73% of the taken ones have a taken neighbour), the 6 kinds appear |
@@ -516,6 +517,19 @@ road on the ground, without a bridge wall).
 
 ## 6. Current results (version 1.1.1, not released; 1.1.0 released 27 Nov 2026)
 
+**Branch `malha-livre`, jar `2.0.0-malha-livre-e6` (1 Dec 2026, stage 5: the lost highway links measured; the world
+does not change):** the exit rule of stage 5 (way out clear, the outermost of a side) came in stage 3; this stage adds
+the measurement `WorldPlanTest.highwayLinksLostToTightCurvesAreMeasured` (96.5% of the links kept on the flat over 30
+seeds, the 3.5% lost to tight curves when two neighbours want the one entrance of a side). The network lines of the
+battery of e5.1 on the real terrain: 121 links in 4 seeds, 42 lost, 30 to water and 12 to tight curves. The user chose
+to keep the rule (a second entrance on a side would pass the curve in up to 113 of the 115, trading entrances 16, not
+done). 107 unit tests pass; `FingerprintTest` unchanged; the jar the same as e5.1 file by file but the version line
+(`META-INF/neoforge.mods.toml`). The full battery of 20261027, 2 runs: PASS, alike block by block
+(`compare_block_detail.py`, 1,369 chunks, 0 differ); both differ from the reference (a single run of e5.1) only in t01:
+a fountain chest (`fountain_chests=1`) and 10 more mod positions, the change of t01 from one run to the next with the
+same code; the per-chunk files of the reference run were not kept, so that difference was not compared block by block.
+The references stay.
+
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e5.1` (1 Dec 2026, asked by the user; the world changes):** mandatory
 structures in every city (2 gas stations of any kind, 2 pharmacies, 2 workshops, 1 police station; limits 3, 4, 4, 2)
 and 4 to 12 blocks again, each as likely. 106 unit tests pass; `FingerprintTest`: all but `weathering` changed. The
@@ -733,6 +747,7 @@ both references (full and quick with `structureOvergrowth = false`). The world i
 
   | Seed | Scope | Date | Version | Result |
   |---|---|---|---|---|
+  | `20261027` | full (2 times) | 1 Dec | **branch `malha-livre`, stage 5** (`mod_version` 2.0.0-malha-livre-e6; only a test and the docs, the world must not change) | PASS twice, the 2 runs alike block by block; against the reference only t01 differs (a fountain chest, the change of t01 between runs); 0 generation errors |
   | all 4 | full, and quick with `structureOvergrowth = false` (20261027) | 1 Dec | **branch `malha-livre`, mandatory structures and 4 to 12 blocks** (`mod_version` 2.0.0-malha-livre-e5.1; the world changes on purpose) | 20261027 PASS, −3297… PASS, 1 FAIL (2, a vine), 3478… FAIL (2, a vine and a sunflower; finding 89), quick with the overgrowth off PASS; 0 generation errors; the two references replaced |
   | all 4 | full (3 times), and quick with `structureOvergrowth = false` (20261027) | 1 Dec | **branch `malha-livre`, 2 to 12 blocks** (`mod_version` 2.0.0-malha-livre-e5; the world changes on purpose) | first: 2 unit tests failed (a city of one block with 1 gas station), −3297… FAIL (a vine); then −3297… FAIL with finding 88 (a chest without loot); with the fixes: 20261027 PASS (1.17 ms per chunk), 3478… PASS (1.14), 1 PASS (1.80), −3297… FAIL (1, a vine of finding 87's kind), quick with the overgrowth off PASS (1.37); the two references replaced |
   | all 4 | full, and quick with `structureOvergrowth = false` (20261027) | 1 Dec | **branch `malha-livre`, stage 4** (`mod_version` 2.0.0-malha-livre-e4: cut streets, fused blocks, crossings left straight drawn as one street; the world changes on purpose) | 20261027 PASS (1.68 ms per chunk), −3297… PASS (1.25), 3478… FAIL (1, a vine near t01, not traced), 1 FAIL (1, finding 87); quick with the overgrowth off PASS (1.83); 0 generation errors everywhere; the two references replaced |

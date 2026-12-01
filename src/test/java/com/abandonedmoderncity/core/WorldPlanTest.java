@@ -932,6 +932,177 @@ class WorldPlanTest {
         assertTrue(straightNodes > 0, "no segment starting at a crossing left straight");
     }
 
+    /** Which side of city a faces the direction (dx, dz) best (the {@link City.Exit} direction codes). */
+    private static int bestSide(City a, double dx, double dz) {
+        int best = City.Exit.EAST;
+        double top = -2;
+        for (int dir = 0; dir < 4; dir++) {
+            double[] d = a.exitDirection(new City.Exit(0, 0, dir));
+            double dot = d[0] * dx + d[1] * dz;
+            if (dot > top) {
+                top = dot;
+                best = dir;
+            }
+        }
+        return best;
+    }
+
+    @Test
+    void highwayLinksLostToTightCurvesAreMeasured() {
+        // stage 5 of the free-grid cities: on land every highway lost is lost to a curve tighter than MIN_CURVE_RADIUS
+        // (the terrains of a seed give the same cities and links, so one land terrain over many seeds). Each end of
+        // such a link is classed: on the side of its city that faces the other city best, or not because that side has
+        // no entrance (Layout gave it none), or not because another highway of the city took the entrances of that side.
+        // Then the link is drawn again from entrances of the best sides (every pair tried): the links that would pass
+        // the curve check (an upper bound: the other checks, cities and terrain, are not run), and whether the link lost
+        // splits the network (its two cities in groups no kept highway joins).
+        int seeds = 30;
+        int links = 0;
+        int kept = 0;
+        int curve = 0;
+        int other = 0;
+        int[] ends = new int[3]; // 0 on its best side, 1 that side without entrance, 2 that side's entrances taken
+        int bothBest = 0;
+        int recoverable = 0;
+        int freeRecoverable = 0;
+        int swapRecoverable = 0;
+        int splits = 0;
+        List<Double> chords = new ArrayList<>();
+        List<Double> offsets = new ArrayList<>();
+        for (int n = 0; n < seeds; n++) {
+            long seed = Hash.of(0x53544735L, n, 0); // "STG5"
+            WorldPlan p = plan(seed, TestTerrain.Kind.FLAT);
+            List<City> cities = allCities(p);
+            Map<Long, Long> group = new HashMap<>();
+            List<City[]> lost = new ArrayList<>();
+            java.util.Set<Long> seen = new java.util.HashSet<>();
+            for (City a : cities) {
+                for (City b : p.links(a)) {
+                    long key = a.id < b.id ? a.id * 31 + b.id : b.id * 31 + a.id;
+                    if (!seen.add(key)) {
+                        continue;
+                    }
+                    links++;
+                    group.putIfAbsent(a.id, a.id);
+                    group.putIfAbsent(b.id, b.id);
+                    Highway h = p.candidate(a, b);
+                    if (h != null && p.isFinal(h)) {
+                        kept++;
+                        union(group, a.id, b.id);
+                    } else if (p.rejection(a, b).startsWith("curve too tight")) {
+                        curve++;
+                        lost.add(new City[]{a, b});
+                    } else {
+                        other++;
+                    }
+                }
+            }
+            for (City[] pair : lost) {
+                City a = pair[0];
+                City b = pair[1];
+                if (find(group, a.id) != find(group, b.id)) {
+                    splits++;
+                }
+                List<List<City.Exit>> tries = new ArrayList<>();
+                int best = 0;
+                for (City[] end : new City[][]{{a, b}, {b, a}}) {
+                    City c = end[0];
+                    City o = end[1];
+                    City.Exit used = p.exit(c, o);
+                    int side = bestSide(c, o.cx - c.cx, o.cz - c.cz);
+                    List<City.Exit> onSide = c.exits().stream().filter(e -> e.dir() == side).toList();
+                    int kind = used.dir() == side ? 0 : onSide.isEmpty() ? 1 : 2;
+                    ends[kind]++;
+                    best += kind == 0 ? 1 : 0;
+                    tries.add(onSide.isEmpty() ? List.of(used) : onSide);
+                }
+                if (best == 2) {
+                    bothBest++;
+                    City.Exit ea = p.exit(a, b);
+                    double[] pa = a.exitWorld(ea);
+                    double[] pb = b.exitWorld(p.exit(b, a));
+                    double[] d = a.exitDirection(ea);
+                    double dx = pb[0] - pa[0];
+                    double dz = pb[1] - pa[1];
+                    chords.add(Math.hypot(dx, dz));
+                    offsets.add(Math.abs(d[0] * dz - d[1] * dx));
+                }
+                boolean passes = false;
+                for (City.Exit ea : tries.get(0)) {
+                    for (City.Exit eb : tries.get(1)) {
+                        passes |= Highway.create(a, ea, b, eb, 0).minCurveRadius() >= Params.MIN_CURVE_RADIUS;
+                    }
+                }
+                recoverable += passes ? 1 : 0;
+                // the entrances of each city that no other highway of it uses (its own included): a pair that passes
+                List<List<City.Exit>> free = new ArrayList<>();
+                for (City[] end : new City[][]{{a, b}, {b, a}}) {
+                    City c = end[0];
+                    List<City.Exit> mine = new ArrayList<>(c.exits());
+                    for (City o : p.links(c)) {
+                        City.Exit e = p.exit(c, o);
+                        if (o != end[1] && e != null) {
+                            mine.remove(e);
+                        }
+                    }
+                    free.add(mine);
+                }
+                boolean freePasses = false;
+                for (City.Exit ea : free.get(0)) {
+                    for (City.Exit eb : free.get(1)) {
+                        freePasses |= Highway.create(a, ea, b, eb, 0).minCurveRadius() >= Params.MIN_CURVE_RADIUS;
+                    }
+                }
+                freeRecoverable += freePasses ? 1 : 0;
+                // swapped: at each end whose best side another highway of the city took, the two highways trade their
+                // entrances there; the lost link and every highway that gave its entrance must pass the curve
+                City.Exit[] mineEx = {p.exit(a, b), p.exit(b, a)};
+                boolean swapPasses = true;
+                City[][] endsOf = {{a, b}, {b, a}};
+                for (int k = 0; k < 2; k++) {
+                    City c = endsOf[k][0];
+                    City o = endsOf[k][1];
+                    int side = bestSide(c, o.cx - c.cx, o.cz - c.cz);
+                    if (p.exit(c, o).dir() == side) {
+                        continue;
+                    }
+                    City owner = null;
+                    for (City q : p.links(c)) {
+                        City.Exit e = p.exit(c, q);
+                        if (q != o && e != null && e.dir() == side) {
+                            owner = q;
+                        }
+                    }
+                    if (owner == null) {
+                        swapPasses = false;
+                        break;
+                    }
+                    City.Exit given = p.exit(c, owner);
+                    City.Exit back = p.exit(owner, c);
+                    swapPasses &= back != null && Highway.create(c, p.exit(c, o), owner, back, 0).minCurveRadius()
+                            >= Params.MIN_CURVE_RADIUS;
+                    mineEx[k] = given;
+                }
+                swapPasses &= Highway.create(a, mineEx[0], b, mineEx[1], 0).minCurveRadius() >= Params.MIN_CURVE_RADIUS;
+                swapRecoverable += swapPasses ? 1 : 0;
+            }
+        }
+        java.util.Collections.sort(chords);
+        java.util.Collections.sort(offsets);
+        System.out.printf("[WorldPlanTest] highway links lost (FLAT, %d seeds): %d links, %d kept (%.1f%%), %d lost to a"
+                        + " tight curve (%.1f%%), %d to other checks; ends of the curve losses: %d on their best side, %d"
+                        + " that side without entrance, %d that side's entrances taken; both ends on their best side %d"
+                        + " (chord median %s, offset median %s); passing the curve from the best sides %d (sharing an"
+                        + " entrance; upper bound), from the entrances no other highway uses %d (upper bound), trading"
+                        + " entrances with the highway that took the side %d (upper bound); losses"
+                        + " splitting the network %d%n", seeds, links, kept, 100.0 * kept / links, curve,
+                100.0 * curve / links, other, ends[0], ends[1], ends[2], bothBest,
+                chords.isEmpty() ? "-" : Math.round(chords.get(chords.size() / 2)),
+                offsets.isEmpty() ? "-" : Math.round(offsets.get(offsets.size() / 2)), recoverable, freeRecoverable, swapRecoverable, splits);
+        assertEquals(2 * curve, ends[0] + ends[1] + ends[2]);
+        assertTrue(links > 1000, "links " + links);
+    }
+
     @Test
     void highwayNetworkIsConsistentAndWellConnected() {
         StringBuilder report = new StringBuilder();

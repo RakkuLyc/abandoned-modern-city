@@ -239,9 +239,14 @@ number as likely, then 4 to 12, each as likely.
   ends of every street segment.
 - **Highway network:** a Gabriel graph between the city centers. It is planar and connected, and the highways never
   cross.
-  - Each city has 4 entrances, one per side, drawn among the middle crossing and the two corners of that side. Each
-    link is agreed by both cities and leaves on the side facing the other one. From a corner the highway leaves
-    straight, continuing one of the border streets. Up to 4 highways per city.
+  - Each city has up to 4 entrances, at most one per side: among the convex corners and the 3-way crossings of its
+    outline whose way out (37 + 48 blocks) stays clear of the city, the outermost of each side; a side with none has
+    no entrance. Each link is agreed by both cities and leaves on the side facing the other one (the next best if
+    that one is taken). From a corner the highway leaves straight, continuing one of the border streets. Up to 4
+    highways per city.
+  - On the flat synthetic terrain 96.5% of the links get their highway (30 seeds); the others are lost to a curve
+    tighter than 60, nearly always because two neighbours want the one entrance of the same side
+    (`WorldPlanTest.highwayLinksLostToTightCurvesAreMeasured`).
   - The highway is as wide as the street and meets it without narrowing; the wall ends at the junction.
 - **"Flat or ramp" profile** (`core/Profile`): flat stretches at whole heights and ramps of 1 block every 8, with a
   half slab every 4.

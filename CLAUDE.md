@@ -117,8 +117,11 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   way out, from the end of the junction (`Params.JUNCTION` = 37) for 48 blocks (`FLAT_END`), keeps
   `HIGHWAY_HW` + 3 (`OWN_CITY_CLEARANCE`) from every block of the city; on each side the outermost of them (one drawn
   among those on the outermost line), never the same crossing twice; a side with none has no entrance. On the flat
-  synthetic terrains 91 to 98% of the candidate links get their highway. Gabriel neighbours that are among each other's 4 nearest are linked; the entrance is on the side facing
-  the other city (the next best direction if that one is taken); each link is agreed by both cities.
+  synthetic terrains 91 to 98% of the candidate links get their highway (96.5% over 30 seeds). Gabriel neighbours
+  that are among each other's 4 nearest are linked; the entrance is on the side facing the other city (the next best
+  direction if that one is taken); each link is agreed by both cities. On land a link is lost only to a curve tighter
+  than `Params.MIN_CURVE_RADIUS` (60), nearly always because another highway of the city took the one entrance of the
+  side facing the other city (`WorldPlanTest.highwayLinksLostToTightCurvesAreMeasured`).
 - A highway is 33 wide, like the streets: 3 `smooth_stone` (the outer one with a `stone_brick_wall` on top;
   `Params.HIGHWAY_SHOULDER` = 2) + 27 `polished_deepslate` (a `yellow_terracotta` line in the middle) + 3
   `smooth_stone`. The walls are connected by the plan; no wall at the junction with the street. Inside the cities the
