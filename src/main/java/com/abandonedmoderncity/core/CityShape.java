@@ -24,15 +24,13 @@ import java.util.List;
  * ({@link #zCut}). The anchor of a fused pair is its west or north block ({@link #isAnchor}).
  *
  * <h2>The draw</h2>
- * {@link #draw} is a pure function of the city seed and its orientation: the number of blocks (4 to 12,
- * {@link #COUNT_WEIGHTS}), the size of each column and row ({@link #SIZE_LEVELS} of the full size), the blocks grown
+ * {@link #draw} is a pure function of the city seed and its orientation: the number of blocks (2 to 12,
+ * each as likely), the size of each column and row ({@link #SIZE_LEVELS} of the full size), the blocks grown
  * one by one from (0, 0) inside {@link #MAX_EXTENT}, every closed hole filled, and 0 to n / 2 cuts.
  */
 public final class CityShape {
-    public static final int MIN_BLOCKS = 4;
+    public static final int MIN_BLOCKS = 2;
     public static final int MAX_BLOCKS = 12;
-    /** Weight (percent) of each number of blocks, from {@link #MIN_BLOCKS} to {@link #MAX_BLOCKS}. */
-    static final int[] COUNT_WEIGHTS = {22, 19, 16, 13, 10, 8, 5, 4, 3};
     /** Free ground of a column or row, in percent of the full block side; each one is drawn evenly. */
     public static final int[] SIZE_LEVELS = {70, 85, 100};
     /** Longest side of a city, border streets included. */
@@ -279,16 +277,12 @@ public final class CityShape {
         }
     }
 
-    /** The number of blocks drawn for the seed (the shape has it unless its blocks stop fitting). */
+    /**
+     * The number of blocks drawn for the seed, {@link #MIN_BLOCKS} to {@link #MAX_BLOCKS}, each as likely (the shape has
+     * it unless its blocks stop fitting).
+     */
     static int count(long seed) {
-        int u = Hash.range(Hash.of(seed, COUNT_SALT, 0), 0, 99);
-        for (int k = 0; k < COUNT_WEIGHTS.length; k++) {
-            u -= COUNT_WEIGHTS[k];
-            if (u < 0) {
-                return MIN_BLOCKS + k;
-            }
-        }
-        throw new IllegalStateException("the weights of the counts do not add up to 100");
+        return Hash.range(Hash.of(seed, COUNT_SALT, 0), MIN_BLOCKS, MAX_BLOCKS);
     }
 
     /** The number of cuts drawn for a city of {@code blocks} blocks: 0 to blocks / 2 (the shape may allow fewer). */

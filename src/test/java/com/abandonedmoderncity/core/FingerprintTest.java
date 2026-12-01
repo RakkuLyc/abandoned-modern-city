@@ -82,24 +82,26 @@ import org.junit.jupiter.api.Test;
  * shape (4 to 12 blocks, CityShape.draw, the default cell 1876; branch malha-livre, stage 3), with the highway exits
  * only where the way out is clear and the outermost of a side, and the bridge holes drawn on the exact position along
  * the highway (chunks alone moved with that); layout, chunks, lots, roads, lamps, crowns, benches when the streets between fused pairs of blocks were cut,
- * their strip given to the fused block and a crossing left straight drawn as one street (stage 4). Change them
+ * their strip given to the fused block and a crossing left straight drawn as one street (stage 4); layout, highways, village, chunks, lots, roads, lamps, crowns, benches when
+ * a city drew 2 to 12 blocks, each number as likely (4 to 12 by weights before), a city of one block taking a small
+ * and a large gas station and a row of a ring taking the first structure due whose row has come. Change them
  * only in a commit that is meant to change the world, and say so in it.
  */
 class FingerprintTest {
     private static final Map<String, String> EXPECTED = new LinkedHashMap<>();
 
     static {
-        EXPECTED.put("layout", "653c01c0a06b6a299c5670aef249ddaa83fdc017bd3ae1004bfe2222a6fc8a44");
-        EXPECTED.put("highways", "09ffa0bd5acb9f364ebfdd3513ca204a94769b8928834ed1dd2195daf1cd4de4");
-        EXPECTED.put("village", "f387b2ef57c033d1a962f9ea1304dda52e6cb2a26320991915948745ee54a96b");
-        EXPECTED.put("chunks", "48164d1165b5a93b1a7df494dcf78a03170c94b690ddd1ce6b0f11a571f765c7");
-        EXPECTED.put("lots", "5410c7961a4799551bc45734b7fc3a8b8022a833edc71cbe7abe32043c0e5162");
-        EXPECTED.put("roads", "69b09a91a4e44c170f002a95ba5f4e083db2a1c240161f8479acef464403b4f6");
-        EXPECTED.put("lamps", "394835a7a092d2d42000ceee4479cc083716afa26fe846cbdfec15771b1ff481");
-        EXPECTED.put("crowns", "3ab79f5abc153814f63fd65ee8b02283259a59a913a5135181e1ee826215f4fc");
+        EXPECTED.put("layout", "56935ff82d07e54c8f2077131af041efc8987a600fda84e3d74458f68861e4e4");
+        EXPECTED.put("highways", "e97e67581dc931f470f374b02f2a177ac0b78295ab067c8928db8754822aa7aa");
+        EXPECTED.put("village", "16e15c3c9f1b6c20450ab5a3fab0d0dcb560317c38a0732cef36789b962c6661");
+        EXPECTED.put("chunks", "2d15d9ab7fb8e7415c082e297b459629bfe6e188202481291a0bc2b57897c5fd");
+        EXPECTED.put("lots", "ad9e0acd71e542be6a478ffe67448d799e7160d5ecf5935b314df3ce92ae4f84");
+        EXPECTED.put("roads", "dfa3667327d45bee753fe6a8a961ac7f866c74b92b40a2a237a5d01545fb3892");
+        EXPECTED.put("lamps", "c3432180a74c093bc780ddce74325778491d19928ee841b41ff8e23e912d9aee");
+        EXPECTED.put("crowns", "48c56ed8cd0435ecc6618f03b6c574738ba4e2f83457c7c3e47a2ef45e11a2f2");
         EXPECTED.put("structures", "1816841460dcce963d7f2d2a7ce550c3b04bc94cd1f95c6ba955c3742996026a");
         EXPECTED.put("weathering", "f63f167de64de34e2a9b6d570ed53e887a97c24bd40d13a56d9532694e85b0ce");
-        EXPECTED.put("benches", "5387be2b9cdbd034a996b690f55bfb9287e3cf618f5f56fd7e8da402642b84e8");
+        EXPECTED.put("benches", "3c5f179db26366d65fb181f127310f556ff2cfdb6c928a4d9794df3c21f353db");
     }
 
     private final Map<String, Digest> digests = new LinkedHashMap<>();

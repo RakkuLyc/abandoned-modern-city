@@ -1,76 +1,67 @@
 AMCS self-test, seed 20261027, Params[cellSize=1876, cityChance=0.7, maxCityLevel=150, highwayMaxLength=4000, highways=true]
 palette: 142 block states, all breakable
-planning the targets took 8932 ms, 13437 terrain samples
-targets: 7 (scope full)
-  city nearest to spawn City[-1,0 @ -938,938 r=310 level=77] chunk -59,58 r=18
-  highest city (level 87) City[-1,-2 @ -938,-2814 r=382 level=87] chunk -59,-176 r=18
-  most rugged city (66) City[-3,-1 @ -4690,-938 r=296 level=74] chunk -294,-59 r=18
-  longest tunnel (396 blocks) of Highway[0,-2 -> 1,-1 len=2043] chunk 141,-74 r=13
-  longest bridge over water (588 blocks) of Highway[0,2 -> 1,2 len=1385] chunk 112,291 r=18
-  longest dry viaduct (104 blocks) of Highway[0,2 -> 1,2 len=1385] chunk 159,289 r=8
-  longest ramp (410 blocks, 1.0 up/down) of Highway[0,-2 -> 1,-1 len=2043] chunk 140,-75 r=14
-network around spawn: cells 36, cities 20 (no city: {mostly water=7, no city rolled=9}; 6,7 blocks per city, 0 of 1-2 blocks), candidate links 38, highways 20 (53%, dropped: {curve too tight=5, mostly water=10, water crossing of 648 blocks=1, water crossing of 652 blocks=1, water crossing of 872 blocks=1}), cities without highway 1 (5%), groups of linked cities 6
+planning the targets took 9537 ms, 12442 terrain samples
+targets: 6 (scope full)
+  city nearest to spawn City[-1,0 @ -938,938 r=310 level=78] chunk -59,58 r=18
+  highest city (level 101) City[2,-2 @ 4690,-2814 r=217 level=101] chunk 293,-176 r=18
+  longest tunnel (305 blocks) of Highway[0,-2 -> 1,-1 len=2377] chunk 174,-89 r=13
+  longest bridge over water (425 blocks) of Highway[-3,-2 -> -3,-1 len=1488] chunk -282,-119 r=18
+  longest dry viaduct (195 blocks) of Highway[-2,-3 -> -1,-2 len=2447] chunk -103,-254 r=10
+  longest ramp (558 blocks, 2.0 up/down) of Highway[0,-2 -> 1,-1 len=2377] chunk 175,-87 r=16
+network around spawn: cells 36, cities 17 (no city: {mostly water=10, no city rolled=9}; 6,7 blocks per city, 1 of 1-2 blocks), candidate links 28, highways 19 (68%, dropped: {curve too tight=2, mostly water=5, water crossing of 824 blocks=1, water crossing of 888 blocks=1}), cities without highway 1 (6%), groups of linked cities 6
 
-== t01: city nearest to spawn City[-1,0 @ -938,938 r=310 level=77]
-   chunks -77,40 .. -41,76 (blocks -1232,640 .. -641,1231), generated in 34511 ms
+== t01: city nearest to spawn City[-1,0 @ -938,938 r=310 level=78]
+   chunks -77,40 .. -41,76 (blocks -1232,640 .. -641,1231), generated in 35363 ms
    PLAN OK
-     stats: {cities=1, cities_fully_checked=1, highway_ends_checked=2, highways=2, lots=54, road_columns=86975, road_components=1, street_columns=86975, street_nodes=16, tunnels=4}
+     stats: {cities=1, cities_fully_checked=1, highway_bridge_columns=573, highway_ends_checked=1, highway_ground_columns=119, highway_tunnel_columns=374, highways=1, lots=41, road_columns=94492, road_components=1, street_columns=93426, street_nodes=14, tunnels=4}
    WORLD OK
-     stats: {blocks_checked_for_hardness=4597045, crown_leaves=298, foundation_checked=473584, ground_road_columns=86975, loot_containers_anywhere=2133, road_columns=86975, road_components=1, road_plants=8286, street_light_blocks=4317, structure_banners=58, structure_block_entities=3898, structure_loot_containers=2087, structure_loot_hard=270, structure_spawners=156, taken_road_columns=26070, vegetation_checked=359684}
-   mod blocks: 7947ffe9ad9d84f89f7a44453d0781da083f6a9cc3cffbc4a40bb8f59354d38d (1369 chunks, 3335898 positions, 3898 block entities)
+     stats: {blocks_checked_for_hardness=3360728, bridge_columns=573, crown_leaves=157, foundation_checked=320536, fountain_chests=1, ground_road_columns=93545, loot_containers_anywhere=1571, pillar_columns=15, road_columns=94492, road_components=1, road_plants=8959, street_light_blocks=4757, structure_banners=49, structure_block_entities=2757, structure_loot_containers=1523, structure_loot_hard=186, structure_spawners=112, taken_road_columns=27928, tunnel_columns=374, tunnel_lights=2, tunnel_wall_columns=22, vegetation_checked=328066}
+   mod blocks: b022d2ce5c2f8286c5dc52efded6a62fc6c541c746f76e942d260786e233d262 (1369 chunks, 2631346 positions, 2757 block entities)
 
-== t02: highest city (level 87) City[-1,-2 @ -938,-2814 r=382 level=87]
-   chunks -77,-194 .. -41,-158 (blocks -1232,-3104 .. -641,-2513), generated in 33082 ms
+== t02: highest city (level 101) City[2,-2 @ 4690,-2814 r=217 level=101]
+   chunks 275,-194 .. 311,-158 (blocks 4400,-3104 .. 4991,-2513), generated in 38213 ms
    PLAN OK
-     stats: {cities=1, lots=50, road_columns=79002, road_components=1, street_columns=79002, street_nodes=19}
+     stats: {cities=1, cities_fully_checked=1, highway_bridge_columns=495, highway_ends_checked=1, highway_ground_columns=2333, highways=1, lots=17, road_columns=52031, road_components=1, slab_columns=131, street_columns=49203, street_nodes=8, tunnels=2}
    WORLD OK
-     stats: {blocks_checked_for_hardness=3375896, crown_leaves=116, foundation_checked=346624, ground_road_columns=79002, loot_containers_anywhere=1635, road_columns=79002, road_components=1, road_plants=7442, street_light_blocks=3987, structure_banners=40, structure_block_entities=2743, structure_loot_containers=1453, structure_loot_hard=206, structure_spawners=127, taken_road_columns=23100, vegetation_checked=222337}
-   mod blocks: febde5b6e0e8192c6a9412875b60dd75182d45193e071fa0f2284b225f6edd30 (1369 chunks, 2534970 positions, 2743 block entities)
+     stats: {blocks_checked_for_hardness=1607882, bridge_columns=495, crown_leaves=136, foundation_checked=145387, ground_road_columns=51536, loot_containers_anywhere=705, pillar_columns=18, road_columns=52031, road_components=1, road_plants=5567, slab_columns=131, street_light_blocks=2382, structure_banners=22, structure_block_entities=1315, structure_loot_containers=581, structure_loot_hard=71, structure_spawners=54, taken_road_columns=15865, vegetation_checked=286976}
+   mod blocks: aec492d0b1131fe07fa65f4f2c70273cf085764c9ea98d115a4928715b25be05 (1369 chunks, 1353545 positions, 1315 block entities)
 
-== t03: most rugged city (66) City[-3,-1 @ -4690,-938 r=296 level=74]
-   chunks -312,-77 .. -276,-41 (blocks -4992,-1232 .. -4401,-641), generated in 31867 ms
+== t03: longest tunnel (305 blocks) of Highway[0,-2 -> 1,-1 len=2377]
+   chunks 161,-102 .. 187,-76 (blocks 2576,-1632 .. 3007,-1201), generated in 21601 ms
    PLAN OK
-     stats: {cities=1, cities_fully_checked=1, highway_ends_checked=1, highway_ground_columns=3018, highway_tunnel_columns=1428, highways=1, lots=25, road_columns=62928, road_components=1, slab_columns=715, street_columns=58482, street_nodes=10, tunnels=2}
+     stats: {cities=1, highway_bridge_columns=3846, highway_ground_columns=4494, highway_tunnel_columns=10373, highways=1, lots=30, road_columns=18713, road_components=1, slab_columns=7843, street_nodes=12, tunnels=1}
    WORLD OK
-     stats: {blocks_checked_for_hardness=2062645, crown_leaves=81, foundation_checked=194047, ground_road_columns=61500, loot_containers_anywhere=1023, road_columns=62928, road_components=1, road_plants=5122, slab_columns=715, street_light_blocks=2735, structure_banners=27, structure_block_entities=1519, structure_loot_containers=898, structure_loot_hard=75, structure_spawners=73, taken_road_columns=17473, tunnel_columns=1428, tunnel_lights=5, tunnel_wall_columns=60, vegetation_checked=444190, vegetation_floating_vanilla=4}
-   mod blocks: 9500d8f921a50efd5de57031fca4661843e3ab46d7f56162f60407f53daacedd (1369 chunks, 1599047 positions, 1519 block entities)
+     stats: {blocks_checked_for_hardness=128639, bridge_columns=3846, bridge_hole_columns=37, ground_road_columns=4494, loot_containers_anywhere=117, pillar_columns=79, road_columns=18713, road_components=1, road_plants=505, slab_columns=7843, taken_road_columns=1728, tunnel_columns=10373, tunnel_lights=26, tunnel_wall_columns=919, vegetation_checked=96251, wall_gap_columns=40}
+   mod blocks: d1b0228c88b5d0c953dda369a46389452f727808444da8afb15dc977b711be2a (729 chunks, 163688 positions, 0 block entities)
 
-== t04: longest tunnel (396 blocks) of Highway[0,-2 -> 1,-1 len=2043]
-   chunks 128,-87 .. 154,-61 (blocks 2048,-1392 .. 2479,-961), generated in 22131 ms
+== t04: longest bridge over water (425 blocks) of Highway[-3,-2 -> -3,-1 len=1488]
+   chunks -300,-137 .. -264,-101 (blocks -4800,-2192 .. -4209,-1601), generated in 31185 ms
    PLAN OK
-     stats: {cities=1, highway_bridge_columns=134, highway_ends_checked=1, highway_ground_columns=3693, highway_tunnel_columns=13421, highways=1, lots=26, road_columns=20845, road_components=1, slab_columns=6956, street_columns=3597, street_nodes=10, tunnels=1}
+     stats: {highway_bridge_columns=14236, highway_ground_columns=3883, highway_tunnel_columns=2032, highways=1, road_columns=20151, road_components=1, slab_columns=1479, tunnels=2}
    WORLD OK
-     stats: {blocks_checked_for_hardness=295194, bridge_columns=134, foundation_checked=4032, ground_road_columns=7290, loot_containers_anywhere=135, road_columns=20845, road_components=1, road_plants=613, slab_columns=6956, street_light_blocks=133, structure_block_entities=143, structure_loot_containers=78, structure_loot_hard=1, structure_spawners=15, taken_road_columns=1989, tunnel_columns=13421, tunnel_lights=32, tunnel_wall_columns=1170, vegetation_checked=475878, vegetation_floating_vanilla=5}
-   mod blocks: d0e60868b5badb20664333d7a04504652491243f54dd663a5cd6b5ba360fba7e (729 chunks, 325303 positions, 143 block entities)
+     stats: {blocks_checked_for_hardness=74404, bridge_columns=14236, bridge_hole_columns=91, ground_road_columns=3883, loot_containers_anywhere=70, pillar_columns=315, road_columns=20151, road_components=1, road_plants=1371, slab_columns=1479, taken_road_columns=4568, tunnel_columns=2032, tunnel_lights=6, tunnel_wall_columns=153, vegetation_checked=299113, vegetation_floating_vanilla=2, wall_gap_columns=97}
+   mod blocks: 50b122538942c6f441ef7e76dbfbf9c9ab7a9a5631fc37360a56b0c114a86d83 (1369 chunks, 135951 positions, 0 block entities)
 
-== t05: longest bridge over water (588 blocks) of Highway[0,2 -> 1,2 len=1385]
-   chunks 94,273 .. 130,309 (blocks 1504,4368 .. 2095,4959), generated in 24997 ms
+== t05: longest dry viaduct (195 blocks) of Highway[-2,-3 -> -1,-2 len=2447]
+   chunks -113,-264 .. -93,-244 (blocks -1808,-4224 .. -1473,-3889), generated in 13855 ms
    PLAN OK
-     stats: {highway_bridge_columns=17536, highway_ground_columns=2193, highways=1, road_columns=19729, road_components=1}
+     stats: {highway_bridge_columns=7826, highway_ground_columns=3853, highway_tunnel_columns=3368, highways=1, road_columns=15047, road_components=1, slab_columns=5729, tunnels=8, type_boundary_columns=1}
    WORLD OK
-     stats: {blocks_checked_for_hardness=58764, bridge_columns=17536, bridge_hole_columns=141, ground_road_columns=2193, loot_containers_anywhere=154, pillar_columns=395, road_columns=19729, road_components=1, road_plants=1769, taken_road_columns=5837, vegetation_checked=19293, wall_gap_columns=133}
-   mod blocks: 4d280b2e80d4d6863b798f266ed22a38cec3ae5ef5927159d51165b75ea69597 (1369 chunks, 122016 positions, 0 block entities)
+     stats: {blocks_checked_for_hardness=68588, bridge_columns=7826, bridge_hole_columns=43, ground_road_columns=3853, loot_containers_anywhere=112, pillar_columns=153, road_columns=15047, road_components=1, road_plants=608, slab_columns=5729, taken_road_columns=1987, tunnel_columns=3368, tunnel_lights=11, tunnel_wall_columns=288, vegetation_checked=78253, wall_gap_columns=57}
+   mod blocks: 14effafb554286c663cc10d6f4de96db1e00c3deafe44bb2dd51f0e149c285bd (441 chunks, 108576 positions, 0 block entities)
 
-== t06: longest dry viaduct (104 blocks) of Highway[0,2 -> 1,2 len=1385]
-   chunks 151,281 .. 167,297 (blocks 2416,4496 .. 2687,4767), generated in 28120 ms
+== t06: longest ramp (558 blocks, 2.0 up/down) of Highway[0,-2 -> 1,-1 len=2377]
+   chunks 159,-103 .. 191,-71 (blocks 2544,-1648 .. 3071,-1121), generated in 8338 ms
    PLAN OK
-     stats: {cities=1, highway_bridge_columns=3425, highway_ends_checked=1, highway_ground_columns=3092, highways=1, lots=24, road_columns=19105, road_components=1, slab_columns=2267, street_columns=12588, street_nodes=10}
+     stats: {cities=1, highway_bridge_columns=4691, highway_ground_columns=7394, highway_tunnel_columns=10373, highways=1, lots=30, road_columns=22458, road_components=1, slab_columns=9338, street_nodes=12, tunnels=1}
    WORLD OK
-     stats: {blocks_checked_for_hardness=455950, bridge_columns=3425, bridge_hole_columns=20, foundation_checked=21635, ground_road_columns=15680, loot_containers_anywhere=134, pillar_columns=70, road_columns=19105, road_components=1, road_plants=1797, slab_columns=2267, street_light_blocks=531, structure_banners=18, structure_block_entities=198, structure_loot_containers=122, structure_loot_hard=6, structure_spawners=23, taken_road_columns=4740, vegetation_checked=70459, wall_gap_columns=19}
-   mod blocks: 9c9e242d4408021412dae0adb79649b6363bd4452d8b7a4ddecd19b9d50de203 (289 chunks, 416240 positions, 198 block entities)
-
-== t07: longest ramp (410 blocks, 1.0 up/down) of Highway[0,-2 -> 1,-1 len=2043]
-   chunks 126,-89 .. 154,-61 (blocks 2016,-1424 .. 2479,-961), generated in 4964 ms
-   PLAN OK
-     stats: {cities=1, highway_bridge_columns=134, highway_ends_checked=1, highway_ground_columns=4923, highway_tunnel_columns=13421, highways=1, lots=26, road_columns=22075, road_components=1, slab_columns=6956, street_columns=3597, street_nodes=10, tunnels=1}
-   WORLD OK
-     stats: {blocks_checked_for_hardness=298884, bridge_columns=134, foundation_checked=4032, ground_road_columns=8520, loot_containers_anywhere=135, road_columns=22075, road_components=1, road_plants=670, slab_columns=6956, street_light_blocks=133, structure_block_entities=143, structure_loot_containers=78, structure_loot_hard=1, structure_spawners=15, taken_road_columns=2218, tunnel_columns=13421, tunnel_lights=32, tunnel_wall_columns=1170, vegetation_checked=515810, vegetation_floating_vanilla=5}
-   mod blocks: e18010a56b03a52716e6cd8262e7f0200e509bd9c3f8fb61d5fc5240dbb6945c (841 chunks, 332683 positions, 143 block entities)
+     stats: {blocks_checked_for_hardness=139874, bridge_columns=4691, bridge_hole_columns=37, ground_road_columns=7394, loot_containers_anywhere=126, pillar_columns=97, road_columns=22458, road_components=1, road_plants=880, slab_columns=9338, taken_road_columns=2572, tunnel_columns=10373, tunnel_lights=26, tunnel_wall_columns=919, vegetation_checked=157130, wall_gap_columns=49}
+   mod blocks: 49a55cd99b360784bf682b17d7120bfb2dc6e2124366342b2d07329255d554db (1089 chunks, 186336 positions, 0 block entities)
 
 generation errors: 0
-village creatures removed from cities: 10
-floating vegetation removed: 6613 blocks
-chunks through the feature: 8335, mean 1,68 ms per chunk
-terrain noise samples for planning: 35227, 186,9 s in total
-total time: 251 s
+village creatures removed from cities: 0
+floating vegetation removed: 1505 blocks
+chunks through the feature: 7118, mean 1,17 ms per chunk
+terrain noise samples for planning: 33301, 191,7 s in total
+total time: 221 s
 RESULT: PASS

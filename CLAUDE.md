@@ -26,7 +26,7 @@
    world (cleanup, splitting files, comments, optimizations), the test passes unchanged and the `mod blocks:` and
    `stats:` lines stay the same (`tools/verify/compare_battery.py` ignores the counts of vanilla things:
    `loot_containers_anywhere`, `vegetation_checked`, `vegetation_floating_vanilla`). Only seed 20261027 repeats from
-   one run to the next, and since the cities of 4 to 12 blocks its target t01 now and then does not (2 of 3 runs
+   one run to the next, and since the cities of 2 to 12 blocks its target t01 now and then does not (2 of 3 runs
    alike): a different t01 is checked block by block with `compare_block_detail.py`; in the other seeds the order in
    which the chunks finish can change a few vanilla blocks (finding 65). What the battery does not cover (bridge vines, fill, slopes, liquid sealing) is checked, in a change that only
    moves code, by an identical bytecode listing of the moved methods. The tools are in `tools/verify/`
@@ -48,8 +48,9 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
 ## Specification (current)
 
 ### Cities and streets
-- Every city draws its shape (`City.shapeOf` → `core/CityShape.draw`, a pure function of the city seed): 4 to 12
-  blocks (`CityShape.COUNT_WEIGHTS` 22/19/16/13/10/8/5/4/3 %, mean ~6.5), grown one by one from block (0, 0) among
+- Every city draws its shape (`City.shapeOf` → `core/CityShape.draw`, a pure function of the city seed): 2 to 12
+  blocks (`CityShape.MIN_BLOCKS`/`MAX_BLOCKS`, each number as likely, 1 in 11, mean ~7), grown one by one from block
+  (0, 0) among
   the free cells beside a block (each as likely), the box never over 1400 a side with the streets
   (`CityShape.MAX_EXTENT`, with the real sizes); a free cell closed in on its 4 sides is filled and counts in the
   number drawn (a city always has exactly that number). Each block column has its own free ground along x and each
@@ -61,7 +62,8 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   become one block (a pair only, never on the outline; `CityShape.xCut`/`zCut`, `isAnchor`). Its strip is ground of
   the fused block, whose lots, ring of structures and nature are drawn once, by its anchor (the west or north block),
   over the rectangle of both (`CityRings.freeRect`); the other block has no lots of its own and `City.lotAt` finds
-  the anchor's. 26.4% of the cities have no cut.
+  the anchor's.
+  27.5% of the cities have no cut; a city of 2 blocks fused is one block (its 2 gas stations in it).
 - A city stands in the middle of each world cell of `cellSize` (1876 by default, the smallest, `Params.DEFAULT`) when
   `cityChance` (0.7) draws it and its shape fits there (`City.trySite`: the terrain sampled at the middle of each block;
   more than half in water and the cell has no city, else its level is the median height of the dry samples, at least
@@ -224,7 +226,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
 - In a block: rows on the short sides run corner to corner, rows on the long sides fill what is left; structures
   never touch (gaps of 4 to 17, `Ring.GAP_MIN`/`GAP_MAX`); between the backs of opposite rows the woods of the core,
   with a clearance of 20 to 30 (`Ring.CORE_MIN`/`CORE_MAX`); never two of one model in a block (`Ring.row`); the trees
-  of the cores never enter a structure. ~6.8 structures in a block without a park, a fused pair counted once (7.8 in
+  of the cores never enter a structure. ~6.6 structures in a block without a park, a fused pair counted once (7.8 in
   a full block of 180 × 120, ~52% of its
   free ground covered).
   The ramp building (102 × 72) only fits the rows of the short sides or a long side whose woods are narrow.
@@ -233,9 +235,12 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   the police station 1; houses may repeat. Gas stations: exactly 2 in every city, never 2 large (2 small or a small
   and a large, half the cities each, `CityRings.twoSmallGasStations`), reserved before the rings in 2 different
   blocks, a drawn row and its 1st or 2nd place (`CityRings.gasStations`, `Ring.Forced`; one that does not fit goes on
-  to the next row or block). The special structures (the ramp building and the crash building), at most 2 per city
+  to the next row or block; a row takes the first one due whose row has come). A city of one block (2 blocks fused)
+  takes a small and a large (never two of one model in a block), both in it: the large the first structure of its
+  first row, the small in one of the last 2 rows. The special structures (the ramp building and the crash building),
+  at most 2 per city
   (`Structures.LIMITS`), only in the cities that draw `CityRings.SPECIAL_CHANCE` = 0.40 (`CityRings.allowsSpecial`):
-  ~22% of the cities have one, the ramp building ~12%, the crash building ~16%, both ~7% (`WorldPlanTest`).
+  ~24% of the cities have one, the ramp building ~13%, the crash building ~19%, both ~8% (`WorldPlanTest`).
 - Barrels of the buildings (`core/Barrels`, types `buildings_*` and `special_buildings_*`, `Structures.isBuildingType`), drawn per copy (the lot's seed, or a random one
   for `/amcs spawn`, and the barrel's cell): 70% taken out (`Barrels.GONE`; in a stack the top ones), the others
   become single chests facing where the barrel faced; a barrel that holds something (a block on its top, something
@@ -301,7 +306,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   or down, the one with the fewest guards first; else an exploration spot away from them; the rooms open onto the
   street only when the house has no room elsewhere. In 300 copies of each house (`SpawnerDrawTest`): every copy its 1,
   always guarding a container; the copies share its few places near the containers (the garage house 5, the modern
-  house 8, the others 37 to 85 in 300 copies). ~18 houses per city (56.1% of the structures): ~18 spawners per city.
+  house 8, the others 37 to 85 in 300 copies). ~19 houses per city (58.7% of the structures): ~19 spawners per city.
 - Commands (`command/StructureCommands`): `/amcs locate structure <category> [name]` (the nearest planned one,
   coordinates on the sidewalk in front of it) and `/amcs spawn <category> <name>` (2 blocks in front of the player,
   front toward the player, ground on the block the player stands on, the same rules as in the city with loot);

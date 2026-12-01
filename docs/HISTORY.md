@@ -789,4 +789,19 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   to the next (`City.straightX`/`straightZ`). Tests rewritten as the specification: a degree-2 node is a corner of
   the outline or a crossing left straight by a cut; a lot column belongs to its block or to the anchor of its pair;
   a crosswalk at each real crossing only; the street lights counted per street. `mod_version` 2.0.0-malha-livre-e4.
+- **2 to 12 blocks, each number as likely** (1 Dec 2026, asked by the user after stage 4; the world changes). The
+  number of blocks of a city was 4 to 12 by weights 22/19/16/13/10/8/5/4/3 % (mean ~6.5, `CityShape.COUNT_WEIGHTS`):
+  now 2 to 12, 1 in 11 each (mean ~7, `MIN_BLOCKS` 2). A city of 2 blocks with its cut is one block (the 2 gas
+  stations in it, as `CityRings.gasStations` already allowed); the cell stays 1876 (the widest box is the same). The
+  test of the counts compares with 1/11; the fewest blocks after the cuts is 1. `mod_version` 2.0.0-malha-livre-e5.
+  With it a city of one block (2 blocks fused) could get a single gas station (found by
+  `everyCityHasTwoGasStationsNeverTwoLarge`): its 2 small ones are one model, which a block takes once, and a station
+  that did not fit its row held the other behind it in the queue. Now such a city takes a small and a large (the
+  large the first structure of its first row, the small in one of the last 2 rows), and a row of a ring takes the first
+  structure due whose row has come (`Ring.lots`; before, only the head of the queue): every city has its 2 again.
+  The battery then found a chest of a building without its loot table (seed −3297019724594858492, finding 88): the
+  neighbour repair, putting back a block of a building that a chunk decorated later had replaced, set up only a
+  zombie spawner; a container came back empty of its table and a banner without its design. Now the repair sets up the
+  block entity as the lot does (`ChunkBuilder.setUp`: the loot table of the structure, its kind and access, with the
+  same seed; the spawner; the banner's design).
 

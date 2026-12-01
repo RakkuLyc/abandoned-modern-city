@@ -152,7 +152,14 @@ public final class CityRings {
      * never 2 large ones; half the cities each).
      */
     public boolean twoSmallGasStations() {
-        return Hash.unit(Hash.of(city.seed, 0x47415353L, 0)) < 0.5; // "GASS"
+        // a city of one block (2 blocks fused) takes a small and a large: never two of one model in a block (Ring.row)
+        return !oneBlock() && Hash.unit(Hash.of(city.seed, 0x47415353L, 0)) < 0.5; // "GASS"
+    }
+
+    /** Whether the city is a single block (its 2 blocks fused into one). */
+    private boolean oneBlock() {
+        CityShape s = city.shape;
+        return s.count() - s.cuts() == 1;
     }
 
     /**
@@ -166,12 +173,12 @@ public final class CityRings {
         long h = Hash.of(city.seed, 0x47415353L, 1);
         boolean small = twoSmallGasStations();
         // which of the 2 is the large one (when there is one)
-        int large = Hash.range(Hash.next(h, 1), 0, 1);
+        int large = blocks == 1 ? 0 : Hash.range(Hash.next(h, 1), 0, 1);
         if (blocks == 0) {
             return new Ring.Forced[0];
         }
         int first = Hash.range(Hash.next(h, 2), 0, blocks - 1);
-        // a city of one block (none today: every city has its 2 x 2) gets both there
+        // a city of one block (2 blocks fused into one) gets both there
         int second = blocks == 1 ? 0 : Hash.range(Hash.next(h, 3), 0, blocks - 2);
         if (blocks > 1 && second >= first) {
             second++;
@@ -183,8 +190,11 @@ public final class CityRings {
             List<Structures.Def> colors = Structures.MODELS.stream()
                     .filter(m -> m.get(0).type().equals(type)).findFirst().orElseThrow();
             Structures.Def def = colors.get(Hash.range(Hash.next(g, 1), 0, colors.size() - 1));
-            out[i] = new Ring.Forced(def, i == 0 ? first : second, Hash.range(Hash.next(g, 2), 0, 3),
-                    Hash.range(Hash.next(g, 3), 0, 1));
+            // in a city of one block (2 blocks fused) the first, the large one when there is one, is the first structure
+            // of the first row, with the whole block still free, and the second is drawn in one of the last 2 rows
+            int row = blocks == 1 ? (i == 0 ? 0 : Hash.range(Hash.next(g, 2), 2, 3)) : Hash.range(Hash.next(g, 2), 0, 3);
+            int slot = blocks == 1 && i == 0 ? 0 : Hash.range(Hash.next(g, 3), 0, 1);
+            out[i] = new Ring.Forced(def, i == 0 ? first : second, row, slot);
         }
         return out;
     }

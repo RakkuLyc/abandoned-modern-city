@@ -86,8 +86,9 @@ public final class Ring {
     }
 
     /**
-     * The same, placing first the structures of {@code forced} that are due in this block (in order, at most one a
-     * row); those placed leave the queue, the others stay in it for the next block (from its first row).
+     * The same, placing first the structures of {@code forced} that are due in this block (at most one a row: the first
+     * of the queue whose row has come); those placed leave the queue, the others stay in it for the next block (from its
+     * first row).
      */
     public static List<Lot> lots(int x0, int z0, int x1, int z1, long seed, Map<String, Integer> used,
                                  int[] keepOut, Deque<Forced> forced) {
@@ -120,9 +121,14 @@ public final class Ring {
             boolean ns = (pass == 0) == shortX;
             for (int k = 0; k < 2; k++) {
                 r++;
-                Forced f = forced.peek();
-                if (f != null && f.row > r) {
-                    f = null;
+                // the first structure due that may stand in this row (one waiting for a later row, or that did not fit
+                // in an earlier one, does not hold the next)
+                Forced f = null;
+                for (Forced q : forced) {
+                    if (q.row <= r) {
+                        f = q;
+                        break;
+                    }
                 }
                 long rs = Hash.next(seed, (ns ? 10 : 20) + k);
                 if (ns) {
@@ -154,7 +160,7 @@ public final class Ring {
                 }
                 if (f != null) {
                     if (f.placed) {
-                        forced.poll();
+                        forced.remove(f);
                     } else {
                         // it did not fit in this row: the first structure of the next one
                         f.slot = 0;

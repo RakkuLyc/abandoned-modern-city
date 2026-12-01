@@ -43,7 +43,7 @@ ring around each city block, with per-city limits for pharmacies, workshops and 
 
 | Kind | Where | Shape |
 |---|---|---|
-| city of 4 to 12 blocks | one in the middle of each cell of 1876 blocks (70% of the cells) | its own shape (`core/CityShape`): 4 to 12 blocks (weights 22/19/16/13/10/8/5/4/3 %), grown from block (0, 0), at most 1400 × 1400 with the streets, holes filled; each column and row 70, 85 or 100% of 180 × 120 (126, 153 or 180 by 84, 102 or 120; the long side runs east-west or north-south, drawn per city), straight streets; 0 to n / 2 streets between two blocks cut, the pair one block (its strip ground of it, a crossing left straight drawn as one street); up to 4 highway entrances, at most one per side, the outermost crossing of the side whose way out is clear of the city |
+| city of 2 to 12 blocks | one in the middle of each cell of 1876 blocks (70% of the cells) | its own shape (`core/CityShape`): 2 to 12 blocks (each number as likely), grown from block (0, 0), at most 1400 × 1400 with the streets, holes filled; each column and row 70, 85 or 100% of 180 × 120 (126, 153 or 180 by 84, 102 or 120; the long side runs east-west or north-south, drawn per city), straight streets; 0 to n / 2 streets between two blocks cut, the pair one block (its strip ground of it, a crossing left straight drawn as one street); up to 4 highway entrances, at most one per side, the outermost crossing of the side whose way out is clear of the city |
 
 There is only this kind of city: the octagonal cities and the 3 × 2 highway towns (with the rural_highway pattern and
 the fields) were removed on 7 Nov 2026; the grid went from 4 × 4 blocks of 186 (cells of 2,048) to 2 × 2 blocks of
@@ -51,7 +51,8 @@ the fields) were removed on 7 Nov 2026; the grid went from 4 × 4 blocks of 186 
 10 Nov 2026 streets and highways became 33 wide (cells of 640); on 11 Nov 2026 the cities moved to the middle of
 cells of 648 and got 4 entrances; on 12 Nov 2026 the city blocks became 180 × 120 (cells of 736, highways of ~277 to
 ~397 blocks), with gaps between the structures; on 1 Dec 2026 (branch `malha-livre`, stage 3) every city drew its
-shape of 4 to 12 blocks of 3 sizes (cells of 1876, highways of ~1230 to ~2200 blocks).
+shape of 4 to 12 blocks of 3 sizes (cells of 1876, highways of ~1230 to ~2200 blocks); the same day 2 to 12, each
+number as likely.
 
 - Each city stands at a single height: water is filled, hills are cut, and a 1:1 slope makes the transition.
 - Every city block has its 4 streets (the random removal of street segments, which was switched off, was taken out
@@ -270,7 +271,7 @@ core/   the pure planner (no Minecraft classes), tested with JUnit
   City            stage 1 (is there a city? center, shape, height) and stage 2 (streets, crossings, highway exits,
                   the lots of each block, cached); the street lines from the runs of the shape, centered on the
                   city center; the radius and area of influence from the outer edges of its border streets
-  CityShape       the shape of a city: its blocks (4 to 12, by weights), the free ground of each column and row
+  CityShape       the shape of a city: its blocks (2 to 12, each as likely), the free ground of each column and row
                   (70, 85 or 100% of 180 x 120), the inner streets cut (0 to n / 2 pairs of blocks fused); a pure
                   function of the city seed, inside 1400 a side (`draw`, what every city takes through
                   `City.shapeOf`), or given block by block (`of`, the tests); the cut streets fuse pairs of blocks
@@ -338,7 +339,7 @@ command/  /amcs (StructureCommands: locate structure and spawn), the block audit
 
 1. **Is there a city?**
    - The world is divided into cells of `cellSize` (1876). Each cell has a city with the chance `cityChance` (70%), in
-     the middle of the cell, with the shape it draws (4 to 12 blocks).
+     the middle of the cell, with the shape it draws (2 to 12 blocks).
    - The city only exists if the middle of no more than half of its blocks is in water and its height (the median of
      the dry ones, at least sea level + 2) is not above `maxCityLevel`.
 2. **Plan.**

@@ -539,12 +539,7 @@ final class ChunkBuilder {
             if (s != null) {
                 set(x, y, z, s);
                 if (lot.building != null && s.hasBlockEntity()) {
-                    loot(lot, s, lot.hardAt(x, y, z, base));
-                    Spawners.configure(region.getBlockEntity(pos.set(x, y, z)), pos);
-                    List<String[]> banner = lot.bannerAt(x, y, z, base);
-                    if (banner != null) {
-                        Palette.applyBanner(region.getBlockEntity(pos.set(x, y, z)), banner, region.registryAccess());
-                    }
+                    setUp(region, pos.set(x, y, z), lot, s, base);
                 }
             }
         }
@@ -569,10 +564,20 @@ final class ChunkBuilder {
      * structures do (the block entity of a chunk being generated only exists once asked for), with a seed from the
      * lot and the position.
      */
-    private void loot(Lot lot, BlockState s, boolean hard) {
-        if (region.getBlockEntity(pos) instanceof RandomizableContainer c) {
-            long seed = Hash.of(lot.seed, 0x4C4F4F54L, pos.getX(), pos.getY() * 31L + pos.getZ());
-            c.setLootTable(Palette.lootTable(lot.building, s, hard), seed);
+    /**
+     * Sets up the block entity a building's structure placed at {@code p}: a container gets the loot table of the
+     * structure, its kind and its access (a seed per lot and position), a zombie spawner its rules, a banner the design
+     * saved in the template. Used when the lot is built and when the neighbour repair puts a block back.
+     */
+    static void setUp(WorldGenRegion region, BlockPos p, Lot lot, BlockState s, int base) {
+        if (region.getBlockEntity(p) instanceof RandomizableContainer c) {
+            long seed = Hash.of(lot.seed, 0x4C4F4F54L, p.getX(), p.getY() * 31L + p.getZ());
+            c.setLootTable(Palette.lootTable(lot.building, s, lot.hardAt(p.getX(), p.getY(), p.getZ(), base)), seed);
+        }
+        Spawners.configure(region.getBlockEntity(p), p);
+        List<String[]> banner = lot.bannerAt(p.getX(), p.getY(), p.getZ(), base);
+        if (banner != null) {
+            Palette.applyBanner(region.getBlockEntity(p), banner, region.registryAccess());
         }
     }
 

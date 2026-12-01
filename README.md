@@ -7,7 +7,7 @@ Minecraft 1.21.1.
 
 ## Features
 
-- **Ruined cities** scattered across the overworld, each of 4 to 12 blocks of different sizes in a shape of its own
+- **Ruined cities** scattered across the overworld, each of 2 to 12 blocks of different sizes in a shape of its own
   (an L, a T, long arms), some blocks joined two by two where the street between them is gone, up to 1,400 blocks
   across, about 1,900 blocks apart: streets with crosswalks and broken
   street lights, woods growing in the middle of the blocks and parks with benches and a fountain.
