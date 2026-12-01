@@ -524,7 +524,14 @@ chunk), and in 4 more runs of it FAIL with findings 86 and/or 87 (open); its tar
 same code (`compare_block_detail.py`: 0 chunks differ between two of them). Both references replaced: the full one by
 a run of 20261027 whose t01 is that of the majority (FAIL (1), finding 86), the quick one with
 `structureOvergrowth = false` by a PASS (1.69 ms per chunk). The config of the development server had `cellSize =
-736`: NeoForge raised it to 1876 (the first line of every report).
+736`: NeoForge raised it to 1876 (the first line of every report). Tested in the game by the author (1 Dec 2026, the lean instance, the launcher's
+account, a new world with cheats, seed −1812145488381475664): the jar loaded with no error, the instance's old `cellSize =
+736` became 1876 (`Params[cellSize=1876, ...]` in the log, the file rewritten); `/amcs locate city` found City[0,−1]
+(r 362) 521 blocks away; `/amcs plan` 6 times PLAN OK (14 street nodes, 33 lots, 5 tunnels and 2 highways near the
+city); `/amcs audit` 3 times: 303, 63 and 30 failures, every one of the kinds Minecraft's random ticks make around a
+player (finding 82: grass turned to dirt under trunks, grass spread onto dirt, vines grown on the buildings, under
+the street lights' arms and over the streets), the most where the player had stayed longest (2 min 13 s after
+arriving); not checked block by block against a world generated without a player.
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e2` (1 Dec 2026, stage 2 of the free-grid cities):** every city takes
 its shape as data (`City.shapeOf`, still 2 × 2 full blocks); `Params.GRID`, `City.FIRST`/`LAST` and `SX`/`SZ` gone.
