@@ -727,6 +727,8 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   a position that would take the city over that number is refused, so a city always has exactly the number drawn;
   the other choice, a filled hole on top of it as long as the city stays at 12 or fewer, gave ~0.4% of the cities 1
   or 2 blocks more, measured on 20,000 simulated cities); each column and row 70, 85 or 100% of 180 × 120, each as
-  likely; 1 to n / 2 cut streets, pairs of blocks fused, drawn evenly among every set of that many pairs with no
-  block in two (fewer when the shape does not allow so many). Found while writing it: the plan said that with the
+  likely; 0 to n / 2 cut streets, each number as likely, pairs of blocks fused, drawn evenly among every set of that
+  many pairs with no block in two (fewer when the shape does not allow so many). The plan said 1 to n / 2; the user
+  changed it to 0 the same day, before approving the stage (jar e1.1): 26.4% of the cities have no cut, and 0.90% have
+  no large block (with 1 to n / 2 every city had a fused block, always large, and none was without one). Found while writing it: the plan said that with the
   cuts a city keeps 3 or more blocks; it keeps 2 or more (a city of 4 with 2 cuts has 2).

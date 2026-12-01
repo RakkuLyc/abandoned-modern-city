@@ -44,6 +44,7 @@ class CityShapeTest {
         double worst = worstHalfDiagonal();
         int[] counts = new int[CityShape.MAX_BLOCKS + 1];
         int cutsShort = 0;
+        int noCut = 0;
         int diagonalOnly = 0;
         int noLarge = 0;
         int fewerAnchors = Integer.MAX_VALUE;
@@ -61,9 +62,10 @@ class CityShapeTest {
                 assertTrue(Math.hypot(s.width(), s.depth()) / 2 <= worst + 1e-9, "half diagonal: " + where);
                 int most = maxPairs(s);
                 int drawn = CityShape.cutsDrawn(seed, n);
-                assertTrue(drawn >= 1 && drawn <= n / 2, "cuts drawn: " + where);
+                assertTrue(drawn >= 0 && drawn <= n / 2, "cuts drawn: " + where);
                 assertEquals(Math.min(drawn, most), s.cuts(), "cuts: " + where);
                 cutsShort += s.cuts() < drawn ? 1 : 0;
+                noCut += s.cuts() == 0 ? 1 : 0;
                 checkCuts(s, where);
                 int anchors = 0;
                 boolean large = false;
@@ -105,10 +107,10 @@ class CityShapeTest {
         for (int n = 0; n < counts.length; n++) {
             mean += (double) n * counts[n] / total;
         }
-        System.out.printf("CityShape over %d cities: blocks%s, mean %.2f; cuts fewer than drawn %.1f%%; a node with 2 "
+        System.out.printf("CityShape over %d cities: blocks%s, mean %.2f; no cut %.1f%%; cuts fewer than drawn %.1f%%; a node with 2 "
                         + "blocks touching only by the corner in %d cities; no large block "
                         + "(%d+ of free ground) %.2f%%; fewest blocks after the cuts %d; worst half diagonal %.1f%n",
-                total, hist, mean, 100.0 * cutsShort / total, diagonalOnly,
+                total, hist, mean, 100.0 * noCut / total, 100.0 * cutsShort / total, diagonalOnly,
                 LARGE_AREA, 100.0 * noLarge / total, fewerAnchors, worst);
     }
 

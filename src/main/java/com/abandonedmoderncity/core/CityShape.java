@@ -26,7 +26,7 @@ import java.util.List;
  * <h2>The draw</h2>
  * {@link #draw} is a pure function of the city seed and its orientation: the number of blocks (4 to 12,
  * {@link #COUNT_WEIGHTS}), the size of each column and row ({@link #SIZE_LEVELS} of the full size), the blocks grown
- * one by one from (0, 0) inside {@link #MAX_EXTENT}, every closed hole filled, and 1 to n / 2 cuts.
+ * one by one from (0, 0) inside {@link #MAX_EXTENT}, every closed hole filled, and 0 to n / 2 cuts.
  */
 public final class CityShape {
     public static final int MIN_BLOCKS = 4;
@@ -247,9 +247,9 @@ public final class CityShape {
         throw new IllegalStateException("the weights of the counts do not add up to 100");
     }
 
-    /** The number of cuts drawn for a city of {@code blocks} blocks: 1 to blocks / 2 (the shape may allow fewer). */
+    /** The number of cuts drawn for a city of {@code blocks} blocks: 0 to blocks / 2 (the shape may allow fewer). */
     static int cutsDrawn(long seed, int blocks) {
-        return blocks / 2 < 1 ? 0 : Hash.range(Hash.of(seed, CUTS_SALT, 0), 1, blocks / 2);
+        return Hash.range(Hash.of(seed, CUTS_SALT, 0), 0, blocks / 2);
     }
 
     private static int run(int full, long h) {
