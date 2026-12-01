@@ -99,7 +99,7 @@ number as likely, then 4 to 12, each as likely.
   | Large pharmacy (yellow, blue, purple, green, red) | pharmacy | 26 × 40 × 15 | layer 0 |
   | Medium workshop (blue and black, yellow and blue, yellow and red) | workshop (limit 2 with the small one) | 35 × 26 × 17 | layer 0 |
   | Small workshop (green, yellow, blue, purple, red) | workshop | 22 × 33 × 16 | layer 0 |
-  | Gas station (red, yellow, blue, purple, green) | gas station (with the small one, always 2 per city, never 2 large) | 45 × 37 × 18 | layer 0 |
+  | Gas station (red, yellow, blue, purple, green) | gas station (with the small one, 2 to 3 per city, any of them) | 45 × 37 × 18 | layer 0 |
   | Small gas station (red, yellow, blue, purple, green) | gas station | 25 × 20 × 18 | layer 0 |
   | Apartment building | building (small) | 31 × 29 × 37 | layer 1 (1 down) |
   | Skeleton building (`skeleton_building_31x29`) | building (small) | 31 × 29 × 43 | layer 0 |
