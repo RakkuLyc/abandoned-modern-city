@@ -97,6 +97,82 @@ class WorldPlanTest {
     }
 
     @Test
+    void specialStructuresStandOnlyInLargeBlocks() {
+        // stage 6 of the free-grid cities: the blocks of each city by their free ground (the WILD lot under the whole
+        // block, a fused pair once), large from 65% of 180 x 120 (14,040) up (CityRings.LARGE_BLOCK_AREA), the cities
+        // with no large block, and where the special structures stand: never in a small block (before the rule, 12 of
+        // 444 in these cities did)
+        int large = CityRings.LARGE_BLOCK_AREA;
+        int cities = 0;
+        int blocks = 0;
+        int largeBlocks = 0;
+        int noLarge = 0;
+        int allowed = 0;
+        int withSpecial = 0;
+        Map<String, int[]> specials = new java.util.TreeMap<>(); // model -> {in a large block, in a small block}
+        int citiesSmallOnly = 0;
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int n = 0; n < 30; n++) {
+            WorldPlan p = plan(Hash.of(0x53544736L, n, 0), TestTerrain.Kind.FLAT); // "STG6"
+            for (City c : allCities(p)) {
+                if (!seen.add(c.seed + " " + c)) {
+                    continue;
+                }
+                cities++;
+                allowed += c.rings.allowsSpecial() ? 1 : 0;
+                boolean anyLarge = false;
+                boolean inLarge = false;
+                boolean inSmall = false;
+                int g = c.gridHalf();
+                for (int bj = -g; bj <= g; bj++) {
+                    for (int bi = -g; bi <= g; bi++) {
+                        List<Lot> ls = c.lots(bi, bj);
+                        if (ls.isEmpty()) {
+                            continue;
+                        }
+                        Lot w = ls.get(ls.size() - 1);
+                        assertEquals(Lot.Type.WILD, w.type);
+                        long area = (long) (w.x1 - w.x0 + 1) * (w.z1 - w.z0 + 1);
+                        boolean big = area >= large;
+                        blocks++;
+                        largeBlocks += big ? 1 : 0;
+                        anyLarge |= big;
+                        for (Lot l : ls) {
+                            if (l.building != null && "special".equals(l.building.group())) {
+                                specials.computeIfAbsent(l.building.model(), k -> new int[2])[big ? 0 : 1]++;
+                                inLarge |= big;
+                                inSmall |= !big;
+                            }
+                        }
+                    }
+                }
+                noLarge += anyLarge ? 0 : 1;
+                withSpecial += inLarge || inSmall ? 1 : 0;
+                citiesSmallOnly += inSmall && !inLarge ? 1 : 0;
+            }
+        }
+        StringBuilder bySpecial = new StringBuilder();
+        int inSmallTotal = 0;
+        int total = 0;
+        for (var e : specials.entrySet()) {
+            bySpecial.append(e.getKey()).append(' ').append(e.getValue()[0]).append(" large / ").append(e.getValue()[1])
+                    .append(" small; ");
+            inSmallTotal += e.getValue()[1];
+            total += e.getValue()[0] + e.getValue()[1];
+        }
+        System.out.printf("[WorldPlanTest] specials by block size (FLAT, 30 seeds): %d cities, %d blocks (a fused pair"
+                        + " once), %d large (%.1f%%), cities with no large block %d (%.2f%%); %d may have a special, %d"
+                        + " have one (%.1f%%); specials %d, in a small block %d (%.1f%%): %scities whose specials all"
+                        + " stand in small blocks %d%n", cities, blocks, largeBlocks, 100.0 * largeBlocks / blocks, noLarge,
+                100.0 * noLarge / cities, allowed, withSpecial, 100.0 * withSpecial / cities, total, inSmallTotal,
+                total == 0 ? 0.0 : 100.0 * inSmallTotal / total, bySpecial, citiesSmallOnly);
+        assertTrue(cities > 1000, "cities " + cities);
+        assertEquals(0, inSmallTotal, "special structures in a small block: " + bySpecial);
+        assertEquals(0, citiesSmallOnly);
+        assertTrue(noLarge > 0, "no city without a large block to check");
+    }
+
+    @Test
     void specialStructuresAreOnlyInTheCitiesThatDrawThem() {
         // the special category (the ramp building and the crash building) only in the cities that draw
         // CityRings.SPECIAL_CHANCE, each at most once, at most 2 (Structures.LIMITS); ~1 city in 5 has one

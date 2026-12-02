@@ -243,7 +243,10 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   one is due its block draws no structure of its model (`Ring.row`). They count in their group, so the rings draw more
   of it only up to its limit (~3 gas stations, ~3.9 pharmacies and workshops, ~1.6 police stations per city). The
   special structures (the ramp building and the crash building), at most 2 per city
-  (`Structures.LIMITS`), only in the cities that draw `CityRings.SPECIAL_CHANCE` = 0.40 (`CityRings.allowsSpecial`):
+  (`Structures.LIMITS`), only in the cities that draw `CityRings.SPECIAL_CHANCE` = 0.40 (`CityRings.allowsSpecial`)
+  and only in a large block: free ground of at least 14,040 (`CityRings.LARGE_BLOCK_AREA`, 65% of 180 × 120; the
+  blocks of 126 × 84, 126 × 102 and 153 × 84 are small, a fused pair never is), where the rows of a small block draw
+  none (`Ring.lots` with `specials`); 76% of the blocks are large, 0.6% of the cities have none and no special.
   ~22% of the cities have one, the ramp building ~11%, the crash building ~17%, both ~6% (`WorldPlanTest`).
 - Barrels of the buildings (`core/Barrels`, types `buildings_*` and `special_buildings_*`, `Structures.isBuildingType`), drawn per copy (the lot's seed, or a random one
   for `/amcs spawn`, and the barrel's cell): 70% taken out (`Barrels.GONE`; in a stack the top ones), the others

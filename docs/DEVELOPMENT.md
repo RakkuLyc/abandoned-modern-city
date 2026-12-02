@@ -66,7 +66,7 @@ number as likely, then 4 to 12, each as likely.
   in every city (reserved before the draw, `CityRings.MANDATORY`), and each building (apartment, skeleton, bluish, tower, apocalyptic, small, brutalist,
   wide, green tower, crash, ramp) at most 1 per city; the special structures (the ramp building and the crash
   building, the `special` category, at most 2 per city) only in the 40% of the cities that draw
-  `CityRings.SPECIAL_CHANCE`: ~1 city in 5 has one (ramp ~12%, crash ~13%, both ~3.6%). Never two of the same structure (the same model, in any color)
+  `CityRings.SPECIAL_CHANCE` and only in a large block (free ground of 14,040 or more, `CityRings.LARGE_BLOCK_AREA`): ~1 city in 5 has one (ramp ~12%, crash ~13%, both ~3.6%). Never two of the same structure (the same model, in any color)
   in one block.
   The buildings are classified by the height of their box (buried layers included; the `type` of `index.txt` and the
   `/amcs spawn` / `locate` category follow it): **small** up to 40 blocks, **medium** up to 75, **large** up to 140 and

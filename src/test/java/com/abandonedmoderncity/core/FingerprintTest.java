@@ -86,14 +86,14 @@ import org.junit.jupiter.api.Test;
  * a city drew 2 to 12 blocks, each number as likely (4 to 12 by weights before), a city of one block taking a small
  * and a large gas station and a row of a ring taking the first structure due whose row has come; layout, highways, village, chunks, lots, roads, lamps, crowns, structures, benches
  * when every city got its mandatory structures (2 gas stations, 2 pharmacies, 2 workshops, 1 police station) and 4 to
- * 12 blocks again. Change them
- * only in a commit that is meant to change the world, and say so in it.
+ * 12 blocks again; layout when the special structures stood only in large blocks (CityRings.LARGE_BLOCK_AREA).
+ * Change them only in a commit that is meant to change the world, and say so in it.
  */
 class FingerprintTest {
     private static final Map<String, String> EXPECTED = new LinkedHashMap<>();
 
     static {
-        EXPECTED.put("layout", "2e25aa534a6654f918653e2baab5775f3a0f134fc4c40e2ef428bdb8ebe2a2f5");
+        EXPECTED.put("layout", "486afd2508cf48de3d01df6978b39cd103f027de7ee1b815493aec874bb4aad7");
         EXPECTED.put("highways", "aff08f29b69b9066afc9f8ffb74d45f6fe724c383d6bf74a97052b521d00a2cb");
         EXPECTED.put("village", "1a8b3823917f35235d3b563d45700bc1f65bd0c3860c1d29326269fd9b08a9d8");
         EXPECTED.put("chunks", "19b622c45cc3c562303b364774e6ee5134f9685df4df24c3846aa2c111498b9f");

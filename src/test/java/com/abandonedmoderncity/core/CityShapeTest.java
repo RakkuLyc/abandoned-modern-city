@@ -33,7 +33,7 @@ class CityShapeTest {
     /** Cities drawn per orientation. */
     static final int CITIES = 20_000;
     /** A block with less free ground than this is small (65% of 180 x 120). */
-    static final int LARGE_AREA = Params.BLOCK_LONG_RUN * Params.BLOCK_SHORT_RUN * 65 / 100;
+    static final int LARGE_AREA = CityRings.LARGE_BLOCK_AREA;
 
     private static long citySeed(int k) {
         return Hash.mix(0x5348415045L + k);

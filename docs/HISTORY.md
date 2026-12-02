@@ -814,4 +814,10 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   out: a city had no police station and 1 gas station in the first run). With them a city of 2 blocks could not hold
   the 7, so the user set the minimum back to 4 blocks (4 to 12, each as likely, 1 in 9, mean 8). `mod_version`
   2.0.0-malha-livre-e5.1.
+- **Special structures only in large blocks** (2 Dec 2026, stage 6 of the free-grid cities, decided by the user on
+  1 Dec; the world changes). Before, the ramp building and the crash building could be drawn in any block; 12 of 444
+  stood in a small block (free ground under 14,040, 65% of 180 × 120) in the cities of 30 seeds. Now the rows of a
+  small block draw none (`CityRings.LARGE_BLOCK_AREA`, `Ring.lots` with `specials`); the cities with a special went
+  from 351 to 343 of 1,715. The plan supposed they were reserved like the gas stations; they are drawn by the rings.
+  `mod_version` 2.0.0-malha-livre-e7.
 

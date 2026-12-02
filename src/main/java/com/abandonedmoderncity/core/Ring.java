@@ -92,6 +92,15 @@ public final class Ring {
      */
     public static List<Lot> lots(int x0, int z0, int x1, int z1, long seed, Map<String, Integer> used,
                                  int[] keepOut, Deque<Forced> forced) {
+        return lots(x0, z0, x1, z1, seed, used, keepOut, forced, true);
+    }
+
+    /**
+     * The same; with {@code specials} false the rows draw no structure of the {@code special} group (a block too small
+     * for them, {@link CityRings#LARGE_BLOCK_AREA}).
+     */
+    public static List<Lot> lots(int x0, int z0, int x1, int z1, long seed, Map<String, Integer> used,
+                                 int[] keepOut, Deque<Forced> forced, boolean specials) {
         if (Structures.ALL.isEmpty()) {
             // no structures in resources/amcs/buildings: the block stays free city ground
             return List.of();
@@ -135,7 +144,7 @@ public final class Ring {
                     boolean north = (k == 0) == northFirst;
                     int other = north ? dS : dN;
                     int depth = row(out, x0 + dW + gW, x1 - dE - gE, z0, z1, north ? Structures.NORTH : Structures.SOUTH,
-                            h - coreNS - Math.max(other, Structures.MIN_DEPTH), rs, used, keepOut, f, forced);
+                            h - coreNS - Math.max(other, Structures.MIN_DEPTH), rs, used, keepOut, f, forced, specials);
                     int g = depth > 0 ? Hash.range(Hash.next(rs, 7), GAP_MIN, GAP_MAX) : 0;
                     if (north) {
                         dN = depth;
@@ -148,7 +157,7 @@ public final class Ring {
                     boolean west = (k == 0) == westFirst;
                     int other = west ? dE : dW;
                     int depth = row(out, x0, x1, z0 + dN + gN, z1 - dS - gS, west ? Structures.WEST : Structures.EAST,
-                            w - coreWE - Math.max(other, Structures.MIN_DEPTH), rs, used, keepOut, f, forced);
+                            w - coreWE - Math.max(other, Structures.MIN_DEPTH), rs, used, keepOut, f, forced, specials);
                     int g = depth > 0 ? Hash.range(Hash.next(rs, 7), GAP_MIN, GAP_MAX) : 0;
                     if (west) {
                         dW = depth;
@@ -179,10 +188,11 @@ public final class Ring {
     /**
      * One row along the {@code side} edge of the rectangle x0..x1, z0..z1 (for the west and east rows the z range is
      * the part between the north and south rows). Returns the depth of its deepest structure (0 for none). A
-     * {@code forced} structure (or null) is placed as the {@link Forced#slot}-th of the row, if it fits.
+     * {@code forced} structure (or null) is placed as the {@link Forced#slot}-th of the row, if it fits. With
+     * {@code specials} false the row draws no structure of the {@code special} group.
      */
     private static int row(List<Lot> out, int x0, int x1, int z0, int z1, int side, int maxDepth, long seed,
-                           Map<String, Integer> used, int[] keepOut, Forced forced, Deque<Forced> due) {
+                           Map<String, Integer> used, int[] keepOut, Forced forced, Deque<Forced> due, boolean specials) {
         boolean alongX = side == Structures.NORTH || side == Structures.SOUTH;
         int length = alongX ? x1 - x0 + 1 : z1 - z0 + 1;
         int at = 0;
@@ -206,7 +216,9 @@ public final class Ring {
             boolean full = !force && def.group() != null
                     && used.getOrDefault(def.group(), 0) >= Structures.LIMITS.get(def.group())
                     // a building already in the city (any block of it)
-                    || def.onePerCity() && used.getOrDefault("model:" + def.model(), 0) >= 1;
+                    || def.onePerCity() && used.getOrDefault("model:" + def.model(), 0) >= 1
+                    // a special structure in a block too small for it
+                    || !force && !specials && "special".equals(def.group());
             // a structure still due in this block keeps its model for itself (never two of one model in a block)
             boolean reserved = false;
             if (!force) {

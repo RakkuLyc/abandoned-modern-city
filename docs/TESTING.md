@@ -119,7 +119,7 @@ Each terrain runs with the seeds `20261104`, `-3297019724594858492` and `42`, on
 
 ## 2. What is checked
 
-### Unit (107 tests)
+### Unit (108 tests)
 
 | Test | Checks |
 |---|---|
@@ -205,6 +205,7 @@ Each terrain runs with the seeds `20261104`, `-3297019724594858492` and `42`, on
 | `WeatheringTest.wholeNamesAreNotTakenForParts` | `light_gray_concrete`, `smooth_sandstone` and `mud_bricks` are whole stone; planks are whole but not stone; glass, leaves, slab, chest, banner and the light block are not whole |
 | `RingTest.cutCrownsAreCompletedOutsideTheBox` | 189 leaves complete cut crowns, only on the pool house, the garage house, the suburban house, the tower house, the glass house, the skeleton building and the ramp building; in the 4 rotations: all outside the box and up to 4 from it, not persistent, distance 1 to 6 with a neighbour one step closer to the trunk, no repeated position; those of the pool house are in front and above `CLEARANCE` |
 | `WorldPlanTest.everyCityHasItsMandatoryStructures` | in the cities of the 3 seeds × 7 terrains (1,017 distinct), every city has at least its mandatory structures (`CityRings.MANDATORY`: 2 gas stations, 2 pharmacies, 2 workshops, 1 police station) and at most the limits (3, 4, 4, 2): all of them; per city 2.98 gas stations (1,418 large of 3,033: any combination), 3.91 pharmacies, 3.88 workshops, 1.62 police stations. It replaced (1 Dec 2026, the user's new rules) the test of exactly 2 gas stations, never 2 large, 2 small in half the cities |
+| `WorldPlanTest.specialStructuresStandOnlyInLargeBlocks` | stage 6 of the free-grid cities (2 Dec 2026): the cities of 30 seeds on the flat terrain (1,715), their blocks by free ground (a fused pair once): 10,460, 7,970 large (14,040 or more, `CityRings.LARGE_BLOCK_AREA`; 76.2%), 11 cities with no large block (0.64%); 703 may have a special, 343 have one (20.0%); 434 specials (crash 251, ramp 183), none in a small block (before the rule 12 of 444, and 351 cities with one) |
 | `WorldPlanTest.specialStructuresAreOnlyInTheCitiesThatDrawThem` | in the cities of the 3 seeds × 7 terrains, the `special` category (the ramp building and, since 27 Nov 2026, the crash building) only in the cities that draw `CityRings.SPECIAL_CHANCE` (0.40), at most 2 in a city and never twice the same, both coming up, and in 17% to 27% of the cities: 240 of 1,118 (21.5%; the ramp building 124, the crash building 188, both 72), 492 may have it (4 to 12 blocks each as likely and the mandatory structures, 1 Dec 2026; with 2 to 12 270, 24.2%; with 4 to 12 by weights 240, 21.6%; without them 207, 18.6%: the ramp building, 102 × 72, fits fewer of the smaller blocks and more of the fused ones; the 2 × 2 cities had 248 of 1,129, 22.0%); before the crash building was special, the ramp building alone in 139 (12.3%) and the crash building in 291 cities (25.8%), 150 of them among those that may have a special one (the same 150 now: in those cities nothing moved). Sensitivity, 27 Nov 2026 (not committed): with the limit back at 1 the same 248 cities have one (ramp 125, crash 123) and none both, and the test fails (`no city with both special structures`). Before: 7% to 13% for the ramp building alone (134, 11.9%, with the gas stations drawn 1 or 2; 127, 11.2%, before that; before the draw 256, 22.7%; a measurement apart over 2,838 distinct cities of 50 world seeds, flat terrain: 39.0% may have it, 10.5% have it); the 1,129 are only 170 distinct cities (the 7 terrains repeat them) |
 | `RingTest.everyStructureHasASpawnCategory` | every structure has one of the 10 `/amcs spawn` categories (2 of them, `building_medium` and `building_immense`, with none today): house 12, police_station 1, special 2, pharmacy 10, workshop 8, gas_station 10, building_small 3, building_large 6 (52; the crash building in `special` since 27 Nov 2026) |
 | `RingTest.buildingsAreClassifiedByHeight` | the limits of `Structures.heightClass` with the margin of 3 blocks (43 small, 44 medium, 78 medium, 79 large, 143 large, 144 immense) and each of the 10 buildings with the `type` and the category of its height (a special building, type `special_buildings_<class>`, category `special`: only the crash building, large): small apartment building 37, small building 41, skeleton building 43; large wide building 80, crash building 90 (special), bluish building 106, apocalyptic building 110, tower 118, brutalist U building 125, green tower 143 (fails if a new `.nbt` is in the wrong class) |
@@ -518,6 +519,15 @@ road on the ground, without a bridge wall).
 
 ## 6. Current results (version 1.1.1, not released; 1.1.0 released 27 Nov 2026)
 
+**Branch `malha-livre`, jar `2.0.0-malha-livre-e7` (2 Dec 2026, stage 6: the special structures only in large blocks;
+the world changes):** the rows of a block with less than 14,040 of free ground draw no special structure
+(`CityRings.LARGE_BLOCK_AREA`, `Ring.lots` with `specials`); measured before, 12 of 444 specials stood in a small
+block in the cities of 30 seeds, after none (`WorldPlanTest.specialStructuresStandOnlyInLargeBlocks`). 108 unit tests
+pass; `FingerprintTest`: only `layout` changed (it holds the lots). The full battery on the 4 seeds PASS (0 generation
+errors), quick with `structureOvergrowth = false` PASS; t01 of 20261027 the same `mod blocks:` as the 2 runs of e6.
+Both references replaced by these runs of 20261027; their per-chunk files (`renders/*_blocks.txt`) kept outside the
+repository, in the session's scratch folder.
+
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e6` (1 Dec 2026, stage 5: the lost highway links measured; the world
 does not change):** the exit rule of stage 5 (way out clear, the outermost of a side) came in stage 3; this stage adds
 the measurement `WorldPlanTest.highwayLinksLostToTightCurvesAreMeasured` (96.5% of the links kept on the flat over 30
@@ -749,6 +759,7 @@ both references (full and quick with `structureOvergrowth = false`). The world i
 
   | Seed | Scope | Date | Version | Result |
   |---|---|---|---|---|
+  | all 4 | full, and quick with `structureOvergrowth = false` (20261027) | 2 Dec | **branch `malha-livre`, stage 6, specials only in large blocks** (`mod_version` 2.0.0-malha-livre-e7; the world changes on purpose) | PASS on all 5, 0 generation errors; the two references replaced |
   | `20261027` | full (2 times) | 1 Dec | **branch `malha-livre`, stage 5** (`mod_version` 2.0.0-malha-livre-e6; only a test and the docs, the world must not change) | PASS twice, the 2 runs alike block by block; against the reference only t01 differs (a fountain chest and 10 mod positions: finding 91, open); 0 generation errors |
   | all 4 | full, and quick with `structureOvergrowth = false` (20261027) | 1 Dec | **branch `malha-livre`, mandatory structures and 4 to 12 blocks** (`mod_version` 2.0.0-malha-livre-e5.1; the world changes on purpose) | 20261027 PASS, −3297… PASS, 1 FAIL (2, a vine), 3478… FAIL (2, a vine and a sunflower; finding 89), quick with the overgrowth off PASS; 0 generation errors; the two references replaced |
   | all 4 | full (3 times), and quick with `structureOvergrowth = false` (20261027) | 1 Dec | **branch `malha-livre`, 2 to 12 blocks** (`mod_version` 2.0.0-malha-livre-e5; the world changes on purpose) | first: 2 unit tests failed (a city of one block with 1 gas station), −3297… FAIL (a vine); then −3297… FAIL with finding 88 (a chest without loot); with the fixes: 20261027 PASS (1.17 ms per chunk), 3478… PASS (1.14), 1 PASS (1.80), −3297… FAIL (1, a vine of finding 87's kind), quick with the overgrowth off PASS (1.37); the two references replaced |

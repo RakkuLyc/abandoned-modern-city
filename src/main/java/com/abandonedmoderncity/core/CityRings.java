@@ -121,8 +121,9 @@ public final class CityRings {
                         int[] f = freeRect(bi, bj);
                         long rs = Hash.of(city.seed, 0x52494E47L, bi, bj);
                         int[] park = parkBlock(bi, bj) ? parkRect(f, rs) : null;
+                        boolean large = (long) (f[2] - f[0] + 1) * (f[3] - f[1] + 1) >= LARGE_BLOCK_AREA;
                         out.put(Cache.key(bi, bj),
-                                Ring.lots(f[0], f[1], f[2], f[3], Hash.next(rs, 2), used, park, due));
+                                Ring.lots(f[0], f[1], f[2], f[3], Hash.next(rs, 2), used, park, due, large));
                     }
                     if (due.isEmpty()) {
                         break;
@@ -183,6 +184,12 @@ public final class CityRings {
         }
         return out;
     }
+
+    /**
+     * Smallest free ground of a block that may hold a special structure: 65% of a full block of 180 x 120 (14,040). In
+     * the sizes of 70, 85 and 100% the blocks of 126 x 84, 126 x 102 and 153 x 84 are smaller; a fused pair is never.
+     */
+    public static final int LARGE_BLOCK_AREA = Params.BLOCK_LONG_RUN * Params.BLOCK_SHORT_RUN * 65 / 100;
 
     /** Whether this city may have a structure of the {@code special} category ({@link #SPECIAL_CHANCE}). */
     public boolean allowsSpecial() {
