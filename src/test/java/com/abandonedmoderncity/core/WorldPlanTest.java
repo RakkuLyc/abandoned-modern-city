@@ -1045,10 +1045,14 @@ class WorldPlanTest {
         int splits = 0;
         List<Double> chords = new ArrayList<>();
         List<Double> offsets = new ArrayList<>();
+        int[] entrances = new int[City.EXITS + 1];
         for (int n = 0; n < seeds; n++) {
             long seed = Hash.of(0x53544735L, n, 0); // "STG5"
             WorldPlan p = plan(seed, TestTerrain.Kind.FLAT);
             List<City> cities = allCities(p);
+            for (City c : cities) {
+                entrances[c.exits().size()]++;
+            }
             Map<Long, Long> group = new HashMap<>();
             List<City[]> lost = new ArrayList<>();
             java.util.Set<Long> seen = new java.util.HashSet<>();
@@ -1175,6 +1179,10 @@ class WorldPlanTest {
                 100.0 * curve / links, other, ends[0], ends[1], ends[2], bothBest,
                 chords.isEmpty() ? "-" : Math.round(chords.get(chords.size() / 2)),
                 offsets.isEmpty() ? "-" : Math.round(offsets.get(offsets.size() / 2)), recoverable, freeRecoverable, swapRecoverable, splits);
+        int all = java.util.Arrays.stream(entrances).sum();
+        System.out.printf("[WorldPlanTest] cities by highway entrances 0-4 (FLAT, %d seeds): %s, with 4: %.1f%%%n", seeds,
+                java.util.Arrays.toString(entrances), 100.0 * entrances[City.EXITS] / all);
+        assertEquals(0, entrances[0], "a city without any entrance");
         assertEquals(2 * curve, ends[0] + ends[1] + ends[2]);
         assertTrue(links > 1000, "links " + links);
     }

@@ -22,9 +22,10 @@ public final class NetworkStats {
     public final Map<String, Integer> dropped = new TreeMap<>();
     public int isolated;
     public int components;
-    /** City blocks in total, and cities of one or two blocks only. */
+    /** City blocks in total. */
     public int blocks;
-    public int tiny;
+    /** Cities by their number of highway entrances ({@link City#exits}, 0 to {@link City#EXITS}). */
+    public final int[] entrances = new int[City.EXITS + 1];
     public final List<Highway> highways = new ArrayList<>();
     public final List<City> cityList = new ArrayList<>();
 
@@ -39,9 +40,7 @@ public final class NetworkStats {
                     s.cities++;
                     s.cityList.add(c);
                     s.blocks += c.blockCount();
-                    if (c.blockCount() <= 2) {
-                        s.tiny++;
-                    }
+                    s.entrances[Math.min(City.EXITS, c.exits().size())]++;
                 } else {
                     s.noCity.merge(City.diagnose(plan.seed, plan.params, plan.terrain, ci, cj), 1, Integer::sum);
                 }
@@ -96,10 +95,11 @@ public final class NetworkStats {
 
     @Override
     public String toString() {
-        return String.format("cells %d, cities %d (no city: %s; %.1f blocks per city, %d of 1-2 blocks), candidate links %d, highways %d (%.0f%%, dropped: %s), "
-                        + "cities without highway %d (%.0f%%), groups of linked cities %d",
-                cells, cities, noCity, cities == 0 ? 0.0 : blocks / (double) cities, tiny, links, kept, 100 * keptRatio(), dropped,
-                isolated, 100 * isolatedRatio(), components);
+        return String.format("cells %d, cities %d (no city: %s; %.1f blocks per city; cities by entrances 0-4 %s), "
+                        + "candidate links %d, highways %d (%.0f%%, dropped: %s), cities without highway %d (%.0f%%), "
+                        + "groups of linked cities %d",
+                cells, cities, noCity, cities == 0 ? 0.0 : blocks / (double) cities, java.util.Arrays.toString(entrances),
+                links, kept, 100 * keptRatio(), dropped, isolated, 100 * isolatedRatio(), components);
     }
 
     private static long find(Map<Long, Long> p, long x) {

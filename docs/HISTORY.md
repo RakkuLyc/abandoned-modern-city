@@ -820,4 +820,9 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   small block draw none (`CityRings.LARGE_BLOCK_AREA`, `Ring.lots` with `specials`); the cities with a special went
   from 351 to 343 of 1,715. The plan supposed they were reserved like the gas stations; they are drawn by the rings.
   `mod_version` 2.0.0-malha-livre-e7.
+- **`/amcs network` up to 2,800 blocks** (2 Dec 2026, stage 7 of the free-grid cities, asked by the user). Its
+  largest radius was 1,000 blocks at 8 a pixel, set for cells of 736; with cells of 1,876 it showed ~1 city. The time
+  goes with the pixels (2,800 at 8 a pixel took ~125 s), so beyond 1,000 the scale grows and the image stays ~250
+  pixels (~23 s). The battery's network line counts the cities by entrances (0 to 4) instead of the cities of 1 or 2
+  blocks, none since the minimum is 4. `mod_version` 2.0.0-malha-livre-e8.
 

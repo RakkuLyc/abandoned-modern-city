@@ -402,11 +402,14 @@ changed the size of the cities) are removed from the file the same way.
   16.
 - `/amcs audit [radius]` — generates the chunks around, audits the plan and the blocks, PNG of the world; radius in
   chunks, 6 by default, at most 8.
-- `/amcs network [radius]` — PNG of the network of cities and highways; radius in blocks, 500 to 1000 (default).
+- `/amcs network [radius]` — PNG of the network of cities and highways; radius in blocks, 500 to 2800 (default);
+  8 blocks a pixel up to 1000, beyond that the scale grows so the image stays ~250 pixels.
 - `/amcs column <x> <z> <y0> <y1>` — the real blocks of a column next to what the plan wants there (diagnosis); the
   heights are kept inside the world (at most 384 lines).
 
-`plan`, `audit` and `network` make the server wait while they run (seconds: network 1000 ~23 s, plan 16 ~19 s, audit 8 ~15 s,
-measured on a development server in a region not planned yet); the limits keep them under the 60 s after which a server's watchdog shuts it down.
+`plan`, `audit` and `network` make the server wait while they run (seconds: network 2800 ~23 s and 1000 ~14 s on
+2 Dec 2026, plan 16 ~19 s, audit 8 ~15 s, measured on a development server in a region not planned yet); the limits keep
+them under the 60 s after which a server's watchdog shuts it down. A city can be ~88 chunks across: `plan` (16) and
+`audit` (8) check the part of it around the player.
 
 The files go to `amcs_renders/` in the server folder.

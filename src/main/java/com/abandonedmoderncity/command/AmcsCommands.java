@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   <li>{@code column <x> <z> <y0> <y1>}: the blocks of a column next to what the plan wants there.</li>
  *   <li>{@code plan [radius]}: plan audit of the chunks around you (nothing is generated) + PNG.</li>
  *   <li>{@code audit [radius]}: generates the chunks around you, audits plan and blocks, writes PNGs.</li>
- *   <li>{@code network [radius]}: PNG of cities and highways (blocks, 8 per pixel).</li>
+ *   <li>{@code network [radius]}: PNG of cities and highways (blocks, 8 per pixel up to 1000, ~250 pixels beyond).</li>
  * </ul>
  * Files go to {@code amcs_renders/} in the server folder. The commands run on the server thread, which waits for them:
  * their ranges are kept to what takes seconds, not minutes (a server stopped for 60 s is shut down by its watchdog).
@@ -74,7 +74,14 @@ public final class AmcsCommands {
     /** Largest radius of {@code /amcs plan} (chunks), {@code /amcs audit} (chunks) and {@code /amcs network} (blocks). */
     static final int MAX_PLAN_RADIUS = 16;
     static final int MAX_AUDIT_RADIUS = 8;
-    static final int MAX_NETWORK_RADIUS = 1000;
+    static final int MAX_NETWORK_RADIUS = 2800;
+    /**
+     * Side of the {@code /amcs network} image (pixels) and its finest scale (blocks per pixel): up to a radius of 1000 a
+     * pixel is 8 blocks, beyond the scale grows so the image stays ~250 pixels, for the time goes with the pixels (each a
+     * query of the plan and the terrain: ~18 s whatever the radius; 2800 at 8 blocks a pixel took ~125 s).
+     */
+    static final int NETWORK_IMAGE = 250;
+    static final int NETWORK_MIN_SCALE = 8;
     /** Most lines {@code /amcs column} prints (the height of the overworld, -64 to 319). */
     static final int MAX_COLUMN_LINES = 384;
 
@@ -301,7 +308,8 @@ public final class AmcsCommands {
         int z = (int) c.getSource().getPosition().z;
         try {
             File f = new File(outDir(c.getSource().getLevel()), "network_" + x + "_" + z + ".png");
-            PlanRender.write(PlanRender.network(plan, x - radius, z - radius, x + radius, z + radius, 8), f);
+            int scale = Math.max(NETWORK_MIN_SCALE, Math.ceilDiv(2 * radius, NETWORK_IMAGE));
+            PlanRender.write(PlanRender.network(plan, x - radius, z - radius, x + radius, z + radius, scale), f);
             say(c, "[AMCS] network -> " + f.getName());
         } catch (Exception e) {
             say(c, "[AMCS] render failed: " + e);

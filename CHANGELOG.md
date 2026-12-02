@@ -1,6 +1,26 @@
 # Changelog
 
-## 1.1.1 — not released
+## 2.0.0 — not released
+
+Cities of a new shape: bigger, each different, farther apart. Minecraft 1.21.1, NeoForge 21.1.219 or newer. In a world
+made with an older version the chunks already generated keep their old cities (2 × 2 blocks, 736 apart) and the new
+ones follow the new layout, so a city can be cut where they meet: start a new world.
+
+### Changed
+- Every city has 4 to 12 blocks (each number as likely) in a shape of its own (an L, a T, long arms), grown from its
+  first block; each column and row of blocks is 70, 85 or 100% of 180 × 120, so the streets stay straight; some pairs
+  of blocks side by side are joined where the street between them is gone. A city can be up to 1,400 blocks across.
+- The cities stand in cells of 1,876 blocks (the default and the smallest `cellSize`; a smaller value of an older
+  config is raised to it), so the highways between neighbours are ~1,230 to ~2,200 blocks long.
+- The highways leave from the outermost corner or crossing of each side whose way out is clear of the city; every
+  city has its 4 entrances; on flat land ~96% of the links between neighbours get their highway.
+- Every city has at least 2 gas stations (small or large, any of them), 2 pharmacies, 2 car workshops and 1 police
+  station; at most 3 gas stations, 4 pharmacies, 4 workshops and 2 police stations.
+- The special structures (the ramp building and the crash building) only stand in the larger blocks.
+- One zombie spawner in every house, near its chests and barrels (from 1.1.1, not released; in 1.1.0, 1 to 3).
+- `/amcs network` reaches 2,800 blocks (the image keeps ~250 pixels, so it takes the same time).
+
+## 1.1.1 — not released (its change is in 2.0.0)
 
 ### Changed
 - One zombie spawner in every house, near its chests and barrels (in 1.1.0, 1 to 3): ~15 fewer per city. The
