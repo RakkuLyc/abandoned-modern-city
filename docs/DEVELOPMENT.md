@@ -408,7 +408,8 @@ changed the size of the cities) are removed from the file the same way.
   heights are kept inside the world (at most 384 lines).
 
 `plan`, `audit` and `network` make the server wait while they run (seconds: network 2800 ~23 s and 1000 ~14 s on
-2 Dec 2026, plan 16 ~19 s, audit 8 ~15 s, measured on a development server in a region not planned yet); the limits keep
+2 Dec 2026; plan 16 ~19 s and audit 8 ~15 s measured on 18 Nov 2026 with the cells of 736, on a development server in
+a region not planned yet); the limits keep
 them under the 60 s after which a server's watchdog shuts it down. A city can be ~88 chunks across: `plan` (16) and
 `audit` (8) check the part of it around the player.
 
