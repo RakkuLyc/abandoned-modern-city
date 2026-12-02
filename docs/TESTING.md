@@ -530,6 +530,7 @@ done). 107 unit tests pass; `FingerprintTest` unchanged; the jar the same as e5.
 a fountain chest (`fountain_chests=1`) and 10 more mod positions. With the same code that is a block the mod decides
 (the fountain chest is drawn by the plan) coming out differently from one run to the next: finding 91, open, there in
 e5.1 already; the per-chunk files of the reference run were not kept, so it was not located. The references stay.
+Approved by the author without a game test (1 Dec 2026: the world the same as e5.1, approved in the game).
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e5.1` (1 Dec 2026, asked by the user; the world changes):** mandatory
 structures in every city (2 gas stations of any kind, 2 pharmacies, 2 workshops, 1 police station; limits 3, 4, 4, 2)
