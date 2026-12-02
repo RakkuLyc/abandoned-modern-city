@@ -527,6 +527,9 @@ pass; `FingerprintTest`: only `layout` changed (it holds the lots). The full bat
 errors), quick with `structureOvergrowth = false` PASS; t01 of 20261027 the same `mod blocks:` as the 2 runs of e6.
 Both references replaced by these runs of 20261027; the per-chunk files of the 5 runs (`renders/*_blocks.txt`) kept
 outside git in `run/reference-renders/e7-834700a/` (ignored), for a block by block comparison of t01 (finding 91).
+Tested in the game by the author (2 Dec 2026, a world of seed 5752319849197541730): the jar loaded with no error of
+the mod; the spawn 150 blocks outside a city; `/amcs locate structure special abandoned_ramp_building` found it 1,908
+blocks away, in the same block as the crash building (the author's look); `/amcs audit` there PLAN OK and WORLD OK.
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e6` (1 Dec 2026, stage 5: the lost highway links measured; the world
 does not change):** the exit rule of stage 5 (way out clear, the outermost of a side) came in stage 3; this stage adds
