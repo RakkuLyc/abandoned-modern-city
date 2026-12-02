@@ -535,7 +535,7 @@ the mod; the spawn 150 blocks outside a city; `/amcs network` (2,800) wrote an i
 their highways, and a second one later; `/amcs audit` PLAN OK and 73 world failures, of the kinds Minecraft's random
 ticks make around a player (finding 82): 70 grass turned to dirt or vines grown (`building_mismatch`, `surface_block`,
 `cover`) and 2 vines grown over a street (`vegetation_over_road`), classified by kind, not one by one. The images go
-to `amcs_renders/` in the game folder (not in the world's).
+to `amcs_renders/` in the game folder (not in the world's). Approved by the author (2 Dec 2026).
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e7` (2 Dec 2026, stage 6: the special structures only in large blocks;
 the world changes):** the rows of a block with less than 14,040 of free ground draw no special structure
