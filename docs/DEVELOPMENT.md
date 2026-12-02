@@ -66,7 +66,7 @@ number as likely, then 4 to 12, each as likely.
   in every city (reserved before the draw, `CityRings.MANDATORY`), and each building (apartment, skeleton, bluish, tower, apocalyptic, small, brutalist,
   wide, green tower, crash, ramp) at most 1 per city; the special structures (the ramp building and the crash
   building, the `special` category, at most 2 per city) only in the 40% of the cities that draw
-  `CityRings.SPECIAL_CHANCE` and only in a large block (free ground of 14,040 or more, `CityRings.LARGE_BLOCK_AREA`): ~1 city in 5 has one (ramp ~12%, crash ~13%, both ~3.6%). Never two of the same structure (the same model, in any color)
+  `CityRings.SPECIAL_CHANCE` and only in a large block (free ground of 14,040 or more, `CityRings.LARGE_BLOCK_AREA`): ~22% of the cities have one (ramp ~11%, crash ~17%, both ~6%; `WorldPlanTest`, 240 of 1,118). Never two of the same structure (the same model, in any color)
   in one block.
   The buildings are classified by the height of their box (buried layers included; the `type` of `index.txt` and the
   `/amcs spawn` / `locate` category follow it): **small** up to 40 blocks, **medium** up to 75, **large** up to 140 and
@@ -112,9 +112,9 @@ number as likely, then 4 to 12, each as likely.
   | Brutalist U building | building (large) | 75 × 58 × 125 | layer 0 |
   | Wide building (underground parking dug into the terrain, whole ramp and stairwell open) | building (large) | 84 × 31 × 80 | layer 8 (8 buried) |
   | Green tower | building (large) | 31 × 31 × 143 | layer 0 |
-  | Ramp building (folder Especial) | special (at most 1 per city, in ~1 city in 8) | 102 × 72 × 134 | layer 0 |
-  | Crash building (two leaning towers; folder Especial) | special, a building inside (large; at most 1 per city, in ~1 city in 8) | 91 × 44 × 90 | layer 0 |
-  | Police station (half-buried basement dug into the terrain, letters on banners) | police station (at most 1 per city) | 54 × 38 × 33 | layer 3 (3 buried) |
+  | Ramp building (folder Especial) | special (at most 1 per city, in ~11% of the cities, only in a large block) | 102 × 72 × 134 | layer 0 |
+  | Crash building (two leaning towers; folder Especial) | special, a building inside (large; at most 1 per city, in ~17% of the cities, only in a large block) | 91 × 44 × 90 | layer 0 |
+  | Police station (half-buried basement dug into the terrain, letters on banners) | police station (1 or 2 per city) | 54 × 38 × 33 | layer 3 (3 buried) |
 
   - Against the sidewalk without a gap: the edge rows without a floor get the floor of the first row that has one.
   - The trees of the structures decay like real trees (leaves linked to a trunk); hedges without a trunk stay

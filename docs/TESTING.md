@@ -525,8 +525,8 @@ the world changes):** the rows of a block with less than 14,040 of free ground d
 block in the cities of 30 seeds, after none (`WorldPlanTest.specialStructuresStandOnlyInLargeBlocks`). 108 unit tests
 pass; `FingerprintTest`: only `layout` changed (it holds the lots). The full battery on the 4 seeds PASS (0 generation
 errors), quick with `structureOvergrowth = false` PASS; t01 of 20261027 the same `mod blocks:` as the 2 runs of e6.
-Both references replaced by these runs of 20261027; their per-chunk files (`renders/*_blocks.txt`) kept outside the
-repository, in the session's scratch folder.
+Both references replaced by these runs of 20261027; the per-chunk files of the 5 runs (`renders/*_blocks.txt`) kept
+outside git in `run/reference-renders/e7-834700a/` (ignored), for a block by block comparison of t01 (finding 91).
 
 **Branch `malha-livre`, jar `2.0.0-malha-livre-e6` (1 Dec 2026, stage 5: the lost highway links measured; the world
 does not change):** the exit rule of stage 5 (way out clear, the outermost of a side) came in stage 3; this stage adds
