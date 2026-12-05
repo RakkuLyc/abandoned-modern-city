@@ -540,6 +540,8 @@ final class ChunkBuilder {
                 set(x, y, z, s);
                 if (lot.building != null && s.hasBlockEntity()) {
                     setUp(region, pos.set(x, y, z), lot, s, base);
+                } else if (lot.park != null && s.is(Blocks.CHEST)) {
+                    setUpFountainChest(region, pos.set(x, y, z), lot);
                 }
             }
         }
@@ -564,6 +566,16 @@ final class ChunkBuilder {
      * structures do (the block entity of a chunk being generated only exists once asked for), with a seed from the
      * lot and the position.
      */
+    /**
+     * The chest of a park fountain gets the scrap loot table ({@link Palette#parkLootTable}), with a seed from the lot and
+     * the position. Used when the park is built and when the neighbour repair puts the chest back.
+     */
+    static void setUpFountainChest(WorldGenRegion region, BlockPos p, Lot lot) {
+        if (region.getBlockEntity(p) instanceof RandomizableContainer c) {
+            c.setLootTable(Palette.parkLootTable(), Hash.of(lot.seed, 0x4C4F4F54L, p.getX(), p.getY() * 31L + p.getZ()));
+        }
+    }
+
     /**
      * Sets up the block entity a building's structure placed at {@code p}: a container gets the loot table of the
      * structure, its kind and its access (a seed per lot and position), a zombie spawner its rules, a banner the design

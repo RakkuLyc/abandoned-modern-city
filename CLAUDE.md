@@ -160,7 +160,9 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   16 + 4 spiral arms), scaled by the short side (`Park.BASE_SIZE` = 68). In the center the fountain `waterfall.nbt`
   (`resources/amcs/`), ringed by mossy slabs (`mossy_stone_brick_slab`, `mossy_cobblestone_slab`, 10% missing), its
   stone floor turned mossy (`Park.FLOOR_SWAP`), vines of 2 to 6 from its highest point in 55% of the columns with room
-  (`Park.VINE_MIN`/`VINE_MAX`), an empty chest in 50% of the fountains (else `mossy_cobblestone`). Benches
+  (`Park.VINE_MIN`/`VINE_MAX`), a chest in every fountain with the scrap loot table (`chests/park/chest`: 2 to 4 stacks of iron nuggets, copper
+  ingots, chains, tripwire hooks, flint, a bucket or worn shears, sticks, string, bowls, glass bottles, rotten flesh, bones
+  and paper, never empty; set in `ChunkBuilder.setUpFountainChest`, also by the neighbour repair). Benches
   (`Park.benches`): 2 `spruce_stairs` facing the path with an open `spruce_trapdoor` armrest at each end, where 4
   columns of grass touch the path, 8+ apart (`BENCH_APART`), a target of 1 per 15 blocks of path (`BENCH_EVERY`;
   ~1 per 18.6 in the tests), 20% broken (`BENCH_BROKEN`).
@@ -354,7 +356,7 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   layer, at most 5 under the structure's top, `Access.ABOVE`, `TERRACE_TOP`) or, only in houses, in the attic (one
   ceiling between it and the sky, `Access.ceilings`). 125 of the 2,559 containers of the templates.
 - Blocks (`gen/Palette`, every block the generator places, checked at startup by `Palette.validate`): any hardness
-  but no unbreakable block. Block entities allowed: the fountain's chest and the containers of the structures
+  but no unbreakable block. Block entities allowed: the fountain's chest (with its scrap loot table) and the containers of the structures
   (chests, barrels, brewing stands, decorated pots, lecterns, furnaces, beds, campfires, daylight detectors,
   jukeboxes, banners, skulls, dispensers, droppers, chiseled bookshelves; `Palette.exempt`) and the zombie spawners
   of the buildings and houses (`gen/Spawners`); banners get the design

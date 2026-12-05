@@ -53,8 +53,6 @@ public final class Park {
     public final int x1;
     public final int z1;
     public final int variant;
-    /** Whether the fountain keeps its (empty) chest; otherwise mossy cobblestone takes its place. */
-    public final boolean chest;
     private final long seed;
     /** Template origin (its corner column) and the center of the park (world coordinates). */
     private final int ox;
@@ -78,7 +76,6 @@ public final class Park {
         this.z1 = z1;
         this.seed = seed;
         this.variant = Hash.unit(Hash.next(seed, 1)) < 0.5 ? GRID : PINWHEEL;
-        this.chest = Hash.unit(Hash.next(seed, 2)) < 0.5;
         Template t = Template.WATERFALL;
         this.ox = (x0 + x1 + 1) / 2 - t.sx / 2;
         this.oz = (z0 + z1 + 1) / 2 - t.sz / 2;
@@ -272,9 +269,6 @@ public final class Park {
             if (idx < 0) {
                 return dy == 0 ? BlockCode.LAWN : BlockCode.KEEP;
             }
-            if (!chest && idx == CHEST) {
-                idx = MOSSY;
-            }
             if (dy == 0) {
                 // the stone floor around the basin turns mossy (the fountain's own blocks stay)
                 idx = FLOOR_SWAP[idx];
@@ -447,7 +441,6 @@ public final class Park {
         return idx < 0 || t.palette.get(idx).equals("minecraft:air");
     }
 
-    static final int CHEST = indexOf("minecraft:chest");
     static final int MOSSY = Template.WATERFALL.indexOf("minecraft:mossy_cobblestone");
     static final int MOSSY_BRICKS = indexOf("minecraft:mossy_stone_bricks");
 

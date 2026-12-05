@@ -206,8 +206,8 @@ number as likely, then 4 to 12, each as likely.
 - **Parks:**
   - the same nature (trees ~1 per 60 columns), some flowers, and paths of `dirt_path` (a grid or a pinwheel) with
     30% of gaps, scaled to the size of the park;
-  - the `waterfall.nbt` fountain in the middle, intact, with strands of vines of 2 to 6 blocks and an empty chest in
-    50% of them; the ring is all mossy slabs (`mossy_stone_brick_slab` and `mossy_cobblestone_slab`), with 10% of
+  - the `waterfall.nbt` fountain in the middle, intact, with strands of vines of 2 to 6 blocks and a chest in
+    every one, with a loot table of scrap only (`chests/park/chest`); the ring is all mossy slabs (`mossy_stone_brick_slab` and `mossy_cobblestone_slab`), with 10% of
     gaps; the stone floor around the basin is mossy (`mossy_cobblestone` and `mossy_stone_bricks`).
 
 ### Streets and highways
@@ -260,7 +260,7 @@ number as likely, then 4 to 12, each as likely.
 | Rule | How it is guaranteed |
 |---|---|
 | Nothing unbreakable | Every block is in `gen/Palette`. `Palette.validate()` runs at startup and stops the game if one is unbreakable or has a block entity (except the fountain chest and the block entities of the structures). Any hardness is allowed. The in-world audit (`hard_block`) checks the generated blocks. |
-| Loot only where meant | The containers of the structures **have their own vanilla loot tables** per theme (house, pharmacy, workshop, gas station, building) and per container (chest, barrel, pot), more generous when hard to get to. The park fountain chest stays empty (50%) or is `mossy_cobblestone` (50%). The audit checks: a structure container without a loot table is `structure_without_loot`, with the wrong table `structure_wrong_loot`; outside the structures, `loot_in_city` and `container_in_city`. |
+| Loot only where meant | The containers of the structures **have their own vanilla loot tables** per theme (house, pharmacy, workshop, gas station, building) and per container (chest, barrel, pot), more generous when hard to get to. The park fountain chest (in every fountain) has the scrap table `chests/park/chest` (2 to 4 stacks, never empty); the audit fails a fountain chest without it (`fountain_wrong_loot`). The audit also checks: a structure container without a loot table is `structure_without_loot`, with the wrong table `structure_wrong_loot`; outside the structures, `loot_in_city` and `container_in_city`. |
 | Flat, connected streets | Each city has a single height (`City.level`). The street grid has no dead end and stays connected (`PlanAudit`: `dead_end`, `city_split`). |
 | Right surface | The in-world audit (`surface_block`) checks the road surface block by block. |
 | Nothing floating | Natural vegetation that the city's cuts leave in the air (a crown whose trunk was cut, snow and vines on removed leaves) is removed after every chunk (`gen/Floating`), at any height; the in-world audit (`vegetation_floating`) fails on any group of leaves, logs, vines, snow or plants above the ground that touches nothing holding it, within 7 columns of what the mod builds or of a slope whose ground it moved (Minecraft leaves such groups by itself too, farther away: those are only counted). |

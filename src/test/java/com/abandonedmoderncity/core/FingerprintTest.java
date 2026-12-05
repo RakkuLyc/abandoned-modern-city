@@ -93,11 +93,11 @@ class FingerprintTest {
     private static final Map<String, String> EXPECTED = new LinkedHashMap<>();
 
     static {
-        EXPECTED.put("layout", "486afd2508cf48de3d01df6978b39cd103f027de7ee1b815493aec874bb4aad7");
+        EXPECTED.put("layout", "723689f539f35d061b1f4accdbd8ef9d39e2c8580f3a3e7ee1ba5ad919d30a68");
         EXPECTED.put("highways", "aff08f29b69b9066afc9f8ffb74d45f6fe724c383d6bf74a97052b521d00a2cb");
         EXPECTED.put("village", "1a8b3823917f35235d3b563d45700bc1f65bd0c3860c1d29326269fd9b08a9d8");
         EXPECTED.put("chunks", "19b622c45cc3c562303b364774e6ee5134f9685df4df24c3846aa2c111498b9f");
-        EXPECTED.put("lots", "d1faaeeb950c00ac49011f22423eac42c83e26b6bf2104cd9d738fb3b28eb3bc");
+        EXPECTED.put("lots", "a5228e944d23a239104886ca0e9e315723c797463ac77132837c9a159a4e507d");
         EXPECTED.put("roads", "9228cf5f70db1c467cfb61d0e33dc7b0036158788c5b8409bc61bdc4f2fe4b44");
         EXPECTED.put("lamps", "8ad7e99f49fef6e1d39f9095c57c9c1fc8943d202a06bf032c05d2737eef8390");
         EXPECTED.put("crowns", "9dc45e93921a0ebeb431bf410b5772e0f34671ce554b60ad5d41cc0b80dc55c4");
@@ -232,7 +232,6 @@ class FingerprintTest {
         d.i(l.rot);
         if (l.park != null) {
             d.i(l.park.variant);
-            d.b(l.park.chest);
         }
         d.b(l.wild != null);
         d.i(l.depthBelowBase());

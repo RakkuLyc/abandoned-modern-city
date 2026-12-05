@@ -57,7 +57,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * Every block the generator places. Any hardness is allowed, but nothing may be unbreakable: {@link #validate} checks
- * the whole list at startup and refuses to run otherwise. The containers are the empty chest of some park fountains and
+ * the whole list at startup and refuses to run otherwise. The containers are the chest of the park fountains (with its scrap loot table) and
  * those of the structures, which get a loot table when they are placed ({@link #lootTable}).
  */
 public final class Palette {
@@ -388,7 +388,7 @@ public final class Palette {
     }
 
     /**
-     * The block entities allowed: the empty chest of the park fountain and what the building
+     * The block entities allowed: the chest of the park fountain and what the building
      * structures bring, always empty and without loot: chests, barrels, brewing stands, decorated pots, lecterns,
      * furnaces (blast furnace, smoker), beds, campfires, daylight detectors, jukeboxes, banners, skulls, dispensers,
      * droppers and chiseled bookshelves (empty), and the zombie spawners of the buildings (set up when placed,
@@ -425,6 +425,12 @@ public final class Palette {
         String id = "chests/" + def.lootTheme() + "/" + tier + (hard ? "_hard" : "");
         return ResourceKey.create(Registries.LOOT_TABLE,
                 ResourceLocation.fromNamespaceAndPath("abandonedmoderncity", id));
+    }
+
+    /** Loot table of the chest of a park fountain: scrap only ({@code chests/park/chest}). */
+    public static ResourceKey<LootTable> parkLootTable() {
+        return ResourceKey.create(Registries.LOOT_TABLE,
+                ResourceLocation.fromNamespaceAndPath("abandonedmoderncity", "chests/park/chest"));
     }
 
     /**

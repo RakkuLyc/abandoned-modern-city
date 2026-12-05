@@ -121,7 +121,6 @@ class FloraTest {
         for (long seed = 0; seed < 6; seed++) {
             Lot park = Lot.park(0, 0, 139, 89, Hash.of(seed, 5L, 0L));
             check(park);
-            Park p = park.park;
             // every fountain block is there; only air positions may hold a vine
             int ox = 70 - t.sx / 2;
             int oz = 45 - t.sz / 2;
@@ -134,7 +133,6 @@ class FloraTest {
                             continue; // the template corners outside the ring were never placed
                         }
                         int c = park.code(ox + x, BASE + y, oz + z, BASE);
-                        boolean chestSwap = idx == Park.CHEST && !p.chest && c == BlockCode.TEMPLATE + Park.MOSSY;
                         String name = t.palette.get(idx);
                         if (y == 0 && (name.equals("minecraft:stone") || name.equals("minecraft:cobblestone"))) {
                             assertEquals(BlockCode.TEMPLATE + Park.MOSSY, c, "floor not mossy at " + x + "," + z);
@@ -145,7 +143,7 @@ class FloraTest {
                             continue;
                         }
                         boolean ringSlab = y == 1 && (c == BlockCode.MOSSY_SLAB || c == BlockCode.MOSSY_COBBLE_SLAB);
-                        assertTrue(c == BlockCode.TEMPLATE + idx || chestSwap || ringSlab,
+                        assertTrue(c == BlockCode.TEMPLATE + idx || ringSlab,
                                 "fountain block changed at " + x + "," + y + "," + z + ": " + c);
                     }
                 }

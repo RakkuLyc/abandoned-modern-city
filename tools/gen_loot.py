@@ -10,6 +10,9 @@ as building: an add-on can change them):
   pot          decorated pots (one slot): 40% have one stack of a common item
   pot_hard     pots hard to get to: 80% have one stack of a normal or rare item
 
+The park fountain's chest (every fountain has one) has a table of its own, chests/park/chest.json: 2 to 4 stacks of
+scrap (metal and junk), nothing else (see PARK_SCRAP).
+
 Run from the repository root: python3 tools/gen_loot.py
 """
 import json
@@ -117,6 +120,13 @@ THEMES = {
 THEMES["police_station"] = THEMES["building"]
 
 
+# the park fountain's chest: scrap only (metal and junk), 2 to 4 stacks, never empty
+PARK_SCRAP = [it("iron_nugget", 10, 2, 8), it("copper_ingot", 5, 1, 3), it("chain", 6, 1, 3), it("tripwire_hook", 5, 1, 2),
+              it("flint", 8, 1, 3), it("bucket", 2), it("shears", 2, 1, 1, WORN), it("stick", 10, 1, 6),
+              it("string", 8, 1, 4), it("bowl", 6, 1, 2), it("glass_bottle", 6, 1, 3), it("rotten_flesh", 8, 1, 4),
+              it("bone", 6, 1, 3), it("paper", 7, 1, 4)]
+
+
 def pool(entries, lo, hi, chance=None):
     p = {"rolls": {"type": "minecraft:uniform", "min": lo, "max": hi} if hi > lo else lo, "bonus_rolls": 0.0,
          "entries": entries}
@@ -148,6 +158,12 @@ def main():
                 json.dump(table, f, indent=2)
                 f.write("\n")
             count += 1
+    os.makedirs(f"{OUT}/park", exist_ok=True)
+    with open(f"{OUT}/park/chest.json", "w", encoding="utf-8") as f:
+        json.dump({"type": "minecraft:chest", "pools": [pool(PARK_SCRAP, 2, 4)],
+                   "random_sequence": "abandonedmoderncity:chests/park/chest"}, f, indent=2)
+        f.write("\n")
+    count += 1
     print(f"{count} loot tables in {OUT}")
 
 

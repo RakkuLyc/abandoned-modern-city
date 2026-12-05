@@ -825,4 +825,12 @@ structures of the `structures/` folder); on 10 Nov 2026 streets and highways bec
   goes with the pixels (2,800 at 8 a pixel took ~125 s), so beyond 1,000 the scale grows and the image stays ~250
   pixels (~23 s). The battery's network line counts the cities by entrances (0 to 4) instead of the cities of 1 or 2
   blocks, none since the minimum is 4. `mod_version` 2.0.0-malha-livre-e8.
-
+- **A scrap chest in every park fountain** (5 Dec 2026, asked by the user). The fountain's chest was empty and came
+  in 50% of the parks (else `mossy_cobblestone`, drawn in `Park`). Now every fountain has its chest, with the loot
+  table `chests/park/chest` (written by `tools/gen_loot.py`): 2 to 4 stacks, never empty, of scrap only (iron nuggets,
+  copper ingots, chains, tripwire hooks, flint, a bucket, worn shears, sticks, string, bowls, glass bottles, rotten
+  flesh, bones, paper). The table is set when the park is built and when the neighbour repair puts the chest back
+  (`ChunkBuilder.setUpFountainChest`); the audit now fails a fountain chest without it (`fountain_wrong_loot`, before
+  `loot_in_city` failed one with loot). The world changes on purpose: the fingerprint's `layout` and `lots` digests
+  (the park no longer hashes the 50% draw) have new expected values; the battery references are **not** updated yet.
+  `mod_version` 2.0.0-malha-livre-e9.

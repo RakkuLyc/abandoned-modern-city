@@ -275,6 +275,8 @@ final class NeighbourRepair {
                     // container, a zombie spawner, the design of a banner
                     if (lot.building != null) {
                         ChunkBuilder.setUp(region, p, lot, want, base);
+                    } else if (lot.park != null && want.is(Blocks.CHEST)) {
+                        ChunkBuilder.setUpFountainChest(region, p, lot);
                     } else {
                         Spawners.configure(region.getBlockEntity(p), p);
                     }

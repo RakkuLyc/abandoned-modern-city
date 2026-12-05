@@ -17,6 +17,7 @@ Minecraft 1.21.1.
   tools in workshops...), and the hidden ones (basements, roofs, attics) are richer. The tall buildings get chests by
   their size: about one per 250 blocks of floor under a roof (±30%), at least one a floor, so a wide building has
   many more than a narrow one (~8 to 10 in a small building, ~50 in the green tower, ~70 to 108 in the wide ones).
+  The chest in the fountain of every park holds only scrap (nuggets, chains, sticks, string, bottles...).
 - **Zombie spawners** in the tall buildings, near their chests, one floor in two (and in the underground garage),
   more on the wide floors than on the narrow ones (one per 500 blocks of floor under a roof, 1 to 5 a floor), and 1 in
   every house, near its chests.

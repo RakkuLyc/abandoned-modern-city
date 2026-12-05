@@ -549,10 +549,11 @@ public final class WorldAudit {
             if (cp.kind[i] == ChunkPlan.LOT && cp.lot[i] != null && cp.lot[i].park != null
                     && Palette.exempt(c.getBlockState(bp))
                     && cp.lot[i].code(bp.getX(), bp.getY(), bp.getZ(), cp.h2[i] / 2 - 1) >= BlockCode.TEMPLATE) {
-                // the empty chest of a park fountain
+                // the chest of a park fountain: the scrap loot table, and no other
                 r.stat("fountain_chests", 1);
-                if (loot) {
-                    r.fail("loot_in_city", bp.toShortString() + " fountain chest with a loot table");
+                if (!(be instanceof RandomizableContainer rc) || rc.getLootTable() == null
+                        || !rc.getLootTable().equals(Palette.parkLootTable())) {
+                    r.fail("fountain_wrong_loot", bp.toShortString() + " fountain chest without the park loot table");
                 }
                 continue;
             }
