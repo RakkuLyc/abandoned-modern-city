@@ -217,8 +217,9 @@ public final class WorldFingerprint {
     /**
      * The block entities of the structures, buried layers included, in order of position: the mod asks for each one while
      * it places it (and sets its loot table and seed, or its banner design), so they are there right away. Other block
-     * entities are left out: the empty chest of a park fountain, for one, only shows up in the chunk once it has been
-     * saved and loaded again (seen in the battery: missing in a freshly generated world, there after a reload).
+     * entities are left out: the chest of a park fountain, for one, only showed up in the chunk once it had been
+     * saved and loaded again while it was an empty one nobody set up (seen in the battery: missing in a freshly
+     * generated world, there after a reload; since e9 it gets its loot table when placed, effect not measured).
      */
     private static int blockEntities(Part part, ServerLevel level, LevelChunk c, ChunkPlan cp) {
         List<BlockEntity> bes = new ArrayList<>();

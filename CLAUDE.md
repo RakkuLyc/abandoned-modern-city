@@ -347,7 +347,9 @@ current form is in `docs/HISTORY.md`. The page for players is `README.md`; build
   special ones), `police_station` (the same tables as `building`, its own theme for add-ons). Tier by the container:
   chest `chest` (3 to 6 stacks, 10% a rare item), barrel, dispenser and dropper `barrel` (40% have 1 to 3 common
   stacks), decorated pot `pot` (40%, one stack); a container hard to get to uses `_hard` (`chest_hard` 5 to 8 stacks
-  and 1 to 2 rare, `barrel_hard` 75% with 2 to 4 stacks, `pot_hard` 80% with one normal or rare stack).
+  and 1 to 2 rare, `barrel_hard` 75% with 2 to 4 stacks, `pot_hard` 80% with one normal or rare stack). The chest of
+  every park fountain has its own table, `chests/park/chest` (2 to 4 stacks of scrap, never empty; not a structure
+  theme, so not in `Structures.LOOT_THEMES`).
 - Hard to get to (`core/Access`): out of reach of a player walking in from the street (jumps 1, never over a fence,
   wall or pane; falls any height; climbs ladders, vines, scaffolding, water; opens doors, trapdoors and gates but not
   the iron ones; leaves block; the container 1 block beside where the player stands, from 1 below the feet to 1 above

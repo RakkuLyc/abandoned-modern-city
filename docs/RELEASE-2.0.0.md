@@ -1,9 +1,15 @@
-# Releasing 2.0.0: where it stands (2 Dec 2026)
+# Releasing 2.0.0: where it stands (2 Dec 2026, updated 5 Dec 2026)
 
 A working note for the release of the free-grid cities. Delete it once 2.0.0 is out (its content then lives in
 `CHANGELOG.md`, `docs/HISTORY.md` and `docs/TESTING.md`).
 
 ## State
+
+- **5 Dec 2026, e9 (`31e1fb0`):** after the approval of e8, the author asked for a scrap chest in every park fountain
+  (`chests/park/chest`, was an empty chest in 50%). The world changes on purpose, so **e8 is no longer the last
+  approved jar**: e9 waits for the author's test in the game, and the battery and `tools/verify/reference/` must be
+  re-run and updated before the release (step 2 below compares with e8, which no longer holds). The text below
+  describes the state at e8.
 
 - Branch `malha-livre`, pushed to `origin/malha-livre`, head `f286cdd`. Stages 0 to 7 of the plan
   (`Projetos Claude/AMC-ideias-quarteiroes/prompt_quarteiroes_v2.md`, item 9) all done, tested in the game and

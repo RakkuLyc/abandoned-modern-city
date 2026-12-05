@@ -54,8 +54,9 @@ Two checks keep the generated world through a code review (since 12 Nov 2026):
     grass and moss carpet);
   - the planned leaves of the completed crowns;
   - the block entities of the structures, buried layers included (loot table and seed, banner designs). The others
-    are left out: the empty chest of the park fountain, for example, only shows up in the chunk after it has been
-    saved and loaded again (missing in a freshly generated world and there after a reload).
+    are left out: the chest of the park fountain, for example, was only in the chunk after it had been saved and loaded
+    again when it was an empty one nobody set up (missing in a freshly generated world and there after a reload; since
+    e9 it gets its loot table when placed, which may change that: not measured).
 
   The rest of the world is left out, because vanilla Minecraft does not generate the same from one run to the next
   (finding 64). Minecraft recomputes some properties from the neighbours when it finishes a chunk, and the result
@@ -782,6 +783,7 @@ both references (full and quick with `structureOvergrowth = false`). The world i
 
   | Seed | Scope | Date | Version | Result |
   |---|---|---|---|---|
+  | none | **not run** | 5 Dec | **branch `malha-livre`, `2.0.0-malha-livre-e9`** (a scrap chest in every park fountain; the world changes on purpose) | the 109 unit tests pass (`FingerprintTest` with new `layout` and `lots` values); the battery was **not** run: `tools/verify/reference/` is stale for this change, and the audit's `fountain_chests` / `fountain_wrong_loot` were not read in a generated world |
   | `20261027` | full | 2 Dec | **branch `malha-livre`, stage 7** (`mod_version` 2.0.0-malha-livre-e8; commands and docs, the world must not change) | PASS, 0 generation errors; the 6 targets the same as the reference block by block; t01's `fountain_chests` count differs (finding 91) |
   | all 4 | full, and quick with `structureOvergrowth = false` (20261027) | 2 Dec | **branch `malha-livre`, stage 6, specials only in large blocks** (`mod_version` 2.0.0-malha-livre-e7; the world changes on purpose) | PASS on all 5, 0 generation errors; the two references replaced |
   | `20261027` | full (2 times) | 1 Dec | **branch `malha-livre`, stage 5** (`mod_version` 2.0.0-malha-livre-e6; only a test and the docs, the world must not change) | PASS twice, the 2 runs alike block by block; against the reference only t01 differs (a fountain chest and 10 mod positions: finding 91, open); 0 generation errors |
